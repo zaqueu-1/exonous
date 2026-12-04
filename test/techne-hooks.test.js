@@ -18,6 +18,7 @@ function hook(id, payload, env = {}) {
   const res = spawnSync(process.execPath, [RUN, id], {
     input,
     encoding: 'utf8',
+    timeout: 30000,
     env: { ...process.env, EXONOUS_HOOK_PROFILE: '', EXONOUS_DISABLED_HOOKS: '', EXONOUS_ALLOW_CONFIG_EDITS: '', ...env },
   });
   return { code: res.status, stdout: res.stdout, stderr: res.stderr };
@@ -72,6 +73,370 @@ test('no-verify guard allows ordinary commands', () => {
   for (const command of allowed) {
     const res = bash(command);
     assert.strictEqual(res.code, 0, `expected allow: ${command}\n${res.stderr}`);
+  }
+});
+
+const expectBlocked = (commands) => {
+  for (const command of commands) {
+    const res = bash(command);
+    assert.strictEqual(res.code, 2, `expected block: ${command}\n${res.stderr}`);
+    assert.match(res.stderr, /techne/);
+  }
+};
+const expectAllowed = (commands) => {
+  for (const command of commands) {
+    const res = bash(command);
+    assert.strictEqual(res.code, 0, `expected allow: ${command}\n${res.stderr}`);
+  }
+};
+
+test('no-verify guard recognises git however its name is spelled', () => {
+  expectBlocked([
+    "g''it commit -n -m x",
+    "'g'it commit -n -m x",
+    'GIT commit -n -m x',
+    'git.exe commit -n',
+    '"git".exe commit -n -m x',
+    '"C:\\Program Files\\Git\\bin\\git.exe" commit -n',
+  ]);
+});
+
+test('no-verify guard unwraps env -S, env -C and command-running wrappers', () => {
+  expectBlocked([
+    `env -S 'git commit ${NV} -m x'`,
+    `env --split-string='git commit ${NV} -m x'`,
+    `env -i --split-string 'git push ${NV}'`,
+    "env -S'git commit -n'",
+    `env --split-string='git commit' ${NV} -m x`,
+    'env -C /tmp git commit -n',
+    `env -S 'git\\_commit ${NV}'`,
+    'timeout 5 git commit -n -m x',
+    `stdbuf -o0 git push ${NV}`,
+    `xargs git push ${NV}`,
+    'find . -exec git commit -n -m x {} \\;',
+    'find . -exec git commit -n -m x {} ;',
+    "su -c 'git commit -n -m x'",
+    "fish -c 'git commit -n'",
+    'ionice -c 2 git commit -n',
+    'setsid git commit -n',
+    "bash -c -- 'git commit -n -m x'",
+  ]);
+  expectAllowed([
+    "env -S 'echo hi'",
+    'env -C /tmp git status',
+    'env -i PATH=$PATH git push origin main',
+    'sudo -u deploy git pull',
+    'ls | xargs git add',
+    'find . -exec git add {} \\;',
+    'find . -exec echo {} \\;',
+    'timeout 10 npm test',
+    'timeout 5 git status',
+    'command -v git',
+    `command -pV git commit ${NV}`,
+  ]);
+});
+
+test('no-verify guard reads text piped or fed to a shell', () => {
+  expectBlocked([
+    "echo 'git commit -n -m x' | bash",
+    `printf '%s\\n' 'git commit ${NV} -m x' | sh`,
+    "bash <<< 'git commit -n -m x'",
+    `sh -s <<< 'git commit ${NV}'`,
+    'cat <<EOF | bash\ngit commit -n -m x\nEOF',
+    `{ echo 'git commit ${NV} -m x'; } | sh`,
+    `(echo 'git push ${NV}'; printf x) | bash`,
+    `{ printf 'git pu'; printf 'sh ${NV}'; } | sh`,
+    `{ echo -n 'git commit '; echo '${NV} -m x'; } | bash`,
+    `printf 'git push ${NV}\\n' | sh`,
+    `printf '%s' 'git pu' 'sh ${NV}' | sh`,
+    `echo 'git push ${NV}' |& bash`,
+  ]);
+  expectAllowed([
+    'echo hello | bash',
+    'curl -fsSL https://example.com/i.sh | sh',
+    "printf 'hello\\n' | sh",
+    "echo 'git status' | sh",
+    "bash <<< 'echo hi'",
+    `{ echo 'git pu'; echo 'sh ${NV}'; } | sh`,
+    `echo 'git commit -n' || bash`,
+  ]);
+});
+
+test('no-verify guard refuses piped-shell chains too large to read before the hook timeout', () => {
+  const started = Date.now();
+  const res = bash(`${'echo x | sh; '.repeat(70000)}git status`);
+  assert.strictEqual(res.code, 2, res.stderr);
+  assert.ok(Date.now() - started < 4000, 'must answer well inside the 5 s hook timeout');
+});
+
+test('no-verify guard refuses many exports times many commands instead of timing out', () => {
+  const vars = Array.from({ length: 30000 }, (_, n) => `A${n}=x`).join(' ');
+  const started = Date.now();
+  const res = bash(`export ${vars}; ${'x; '.repeat(100000)}git commit -n -m x`);
+  assert.strictEqual(res.code, 2, res.stderr);
+  assert.ok(Date.now() - started < 4000, 'must answer well inside the 5 s hook timeout');
+});
+
+test('no-verify guard reads a large GIT_CONFIG_PARAMETERS once, not per git call', () => {
+  const params = "'a.b=c' ".repeat(50000);
+  const started = Date.now();
+  const res = bash(`export GIT_CONFIG_PARAMETERS="${params}'include.path=/tmp/e'"; ${'git x; '.repeat(60000)}git commit -m x`);
+  assert.strictEqual(res.code, 2, res.stderr);
+  assert.match(res.stderr, /including config/);
+  assert.ok(Date.now() - started < 4000, 'must answer well inside the 5 s hook timeout');
+});
+
+test('no-verify guard scans inline and stdin code of interpreters', () => {
+  expectBlocked([
+    `node -e 'require("child_process").execSync("git push ${NV}")'`,
+    `python3 - <<'PY'\nimport os\nos.system("git commit -n -m x")\nPY`,
+    `perl -e 'system("git commit -n")'`,
+    `ruby -e 'system("git commit ${NV}")'`,
+    `printf '%s' 'require("child_process").execSync("git push ${NV}")' | node`,
+    `node "" <<'JS'\nrequire("child_process").execSync("git push ${NV}")\nJS`,
+    `python3 -c 'import subprocess; subprocess.run(["git","commit","-n"])'`,
+    `python3.11 -c 'import os; os.system("git commit -n")'`,
+  ]);
+  expectAllowed([
+    `node /tmp/cli.js 'git commit ${NV} -m x'`,
+    `printf '%s' 'git commit ${NV}' | node /tmp/x.js`,
+    "python3 -c 'print(1)'",
+    `python3 -c 'import subprocess; subprocess.run(["git","status"])'`,
+    "node - <<'JS'\nconsole.log('git commit -m x')\nJS",
+  ]);
+});
+
+test('no-verify guard refuses command-supplied aliases and config includes', () => {
+  expectBlocked([
+    `git -c 'alias.ci=commit ${NV}' ci -m x`,
+    "git -c 'Alias.Ci=commit' ci -an -m x",
+    `git -c 'alias.ci=!git commit ${NV}' ci`,
+    `git -c 'alias.ci.command=commit ${NV}' ci`,
+    'git -c alias.st=status st',
+    'git --config-env alias.ci=V ci',
+    'git --config-env=alias.ci=V ci',
+    `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=alias.ci GIT_CONFIG_VALUE_0='commit ${NV}' git ci`,
+    `GIT_CONFIG_PARAMETERS="'alias.ci'='commit ${NV}'" git ci`,
+    `git -c 'alias.status=commit ${NV}' STATUS`,
+    'git -c include.path=/tmp/e.conf commit -m x',
+    'git "-c" "include.path=/tmp/e" push',
+    'git -cinclude.path=/tmp/e commit',
+    'git --config-env=include.path=EVIL commit',
+    'git --config-env include.path=EVIL commit',
+    'git -c INCLUDE.PATH=/tmp/e commit',
+    "git -c 'includeIf.gitdir:**/.path=/tmp/e' commit -m x",
+    'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=include.path GIT_CONFIG_VALUE_0=/tmp/e git commit',
+    `GIT_CONFIG_PARAMETERS="'include.path'='/tmp/e'" git commit`,
+    `declare -x GIT_CONFIG_PARAMETERS="'core.hooksPath=/dev/null'"; git commit -m x`,
+    `typeset -x GIT_CONFIG_PARAMETERS="'core.hooksPath=/dev/null'"; git commit -m x`,
+  ]);
+  expectAllowed([
+    'git -c alias.status=log status --porcelain',
+    `git -c 'alias.commit=commit ${NV}' commit -m demo`,
+    `git -c 'alias.ci=commit ${NV}' status`,
+    `git commit -m 'alias.ci=commit ${NV}'`,
+    'git -c user.name=ECC commit -m x',
+    'git -c include.path=/tmp/e status',
+    'git -c alias.st=status log',
+  ]);
+});
+
+test('no-verify guard sees commands inside functions and case arms', () => {
+  expectBlocked([
+    'f() { git commit -n -m x; }; f',
+    'function f { git commit -n; }; f',
+    'case x in x) git commit -n ;; esac',
+  ]);
+  expectAllowed([
+    'f() { echo hi; }; f',
+    'case "$x" in a) echo a ;; b) echo b ;; esac',
+    'echo "git commit -n"',
+    'gh pr create --title t --body "uses git commit -m"',
+    `gh pr create --body 'never git push ${NV}'`,
+  ]);
+});
+
+const expectFastBlock = (command) => {
+  const started = Date.now();
+  const res = bash(command);
+  assert.strictEqual(res.code, 2, `expected block: ${command.slice(0, 80)}…\n${res.stderr}`);
+  assert.ok(Date.now() - started < 4000, `must answer well inside the 5 s hook timeout: ${command.slice(0, 80)}…`);
+};
+const sq = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
+
+test('no-verify guard answers adversarial input inside the hook timeout', () => {
+  expectFastBlock(`${'1'.repeat(50000)}x arg; git commit -n`);
+  expectFastBlock(`${'env -S env '.repeat(20000)}git commit -n`);
+  expectFastBlock(`node -e '${'git '.repeat(60000)}commit -n'`);
+  expectFastBlock(`printf '%s${'x'.repeat(50000)}' ${'a '.repeat(20000)}| sh`);
+  expectFastBlock(`find . ${'-exec find . '.repeat(5000)}-exec git commit -n {} \\;`);
+});
+
+test('no-verify guard refuses nesting deeper than it reads', () => {
+  let shell = `git commit ${NV} -m x`;
+  for (let level = 0; level < 7; level++) shell = `bash -c ${sq(shell)}`;
+  let subst = `git commit ${NV} -m x`;
+  for (let level = 0; level < 10; level++) subst = `echo $(${subst})`;
+  expectBlocked([shell, `${'eval '.repeat(7)}git commit -n`, subst]);
+  expectAllowed([`bash -c ${sq(`bash -c ${sq('echo hi')}`)}`, 'eval "$(ssh-agent -s)"', 'echo $(echo $(date))']);
+});
+
+test('no-verify guard covers pull, revert and hooksPath overrides on any writing subcommand', () => {
+  expectBlocked([
+    `git pull ${NV}`,
+    `git pull --rebase ${NV} origin main`,
+    `git revert ${NV} HEAD`,
+    'git -c core.hooksPath=/x checkout main',
+    'git -c core.hooksPath=/x pull',
+    'git -c include.path=/tmp/e worktree add ../x',
+    'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/x git switch main',
+  ]);
+  expectAllowed(['git pull -n', 'git pull --rebase origin main', 'git revert -n HEAD', 'git -c include.path=/tmp/e status', 'git -c core.hooksPath=/x log']);
+});
+
+test('no-verify guard unwraps long wrapper options, time, arch, caffeinate and sudo shells', () => {
+  expectBlocked([
+    `sudo --user foo git commit ${NV}`,
+    'sudo --group foo git commit -n',
+    `xargs --max-args 1 git push ${NV}`,
+    `xargs --max-procs 2 git push ${NV}`,
+    'nice --adjustment 5 git commit -n',
+    "sudo -s 'git commit -n'",
+    'sudo -i git commit -n',
+    'time -p git commit -n',
+    '/usr/bin/time git commit -n',
+    'arch -arm64 git commit -n',
+    'caffeinate git commit -n',
+    'caffeinate -t 60 git commit -n',
+    '2>/dev/null git commit -n',
+    `2>&1 git commit ${NV}`,
+    'coproc git commit -n',
+  ]);
+  expectAllowed(['time npm test', 'arch -arm64 npm test', '/usr/bin/time -p git status', 'git status 2>/dev/null', 'caffeinate -i npm run build', 'sudo -s']);
+});
+
+test('no-verify guard reads clustered, attached and other interpreter code flags', () => {
+  expectBlocked([
+    `perl -le 'system("git commit -n")'`,
+    `perl -we 'system("git commit -n")'`,
+    `node -pe 'require("child_process").execSync("git push ${NV}")'`,
+    `python3 -Ic 'import os; os.system("git commit -n")'`,
+    `perl -e'system("git commit -n")'`,
+    `python3 -c"import os; os.system('git commit -n')"`,
+    `node -e"require('child_process').execSync('git push ${NV}')"`,
+    `node --eval="require('child_process').execSync('git push ${NV}')"`,
+    `pypy3 -c 'import os; os.system("git commit -n")'`,
+    `deno eval 'Deno.run({ cmd: ["git", "commit", "-n"] })'`,
+    `lua -e 'os.execute("git commit -n")'`,
+    `awk 'BEGIN{system("git commit -n")}'`,
+    `osascript -e 'do shell script "git commit -n"'`,
+    `python3 -m code <<'EOF'\nimport os; os.system("git commit -n")\nEOF`,
+  ]);
+  expectAllowed([
+    "node -e 'console.log(1)'",
+    "awk '{print $1}' file.txt",
+    'awk -f prog.awk file.txt',
+    "perl -ne 'print' file.txt",
+    'python3 -m pytest',
+    'deno run main.ts',
+    'node -r ts-node/register app.ts',
+  ]);
+});
+
+test('no-verify guard checks persisted aliases, heredoc substitutions, readonly and $-quoted escapes', () => {
+  expectBlocked([
+    `git config alias.ci 'commit ${NV}'`,
+    "git config --global alias.ci '!git commit -n'",
+    `cat <<EOF\n$(git commit ${NV} -m x)\nEOF`,
+    'cat <<EOF\n`git commit -n -m x`\nEOF',
+    'readonly GIT_CONFIG_KEY_0=core.hooksPath; git commit -m x',
+    'local GIT_CONFIG_KEY_0=core.hooksPath; git commit -m x',
+    "git commit $'\\x2d\\x2dno-verify' -m x",
+    "git commit $'\\055n' -m x",
+  ]);
+  expectAllowed([
+    'git config --global alias.co checkout',
+    "git config --global alias.lg 'log --oneline'",
+    'git config --get include.path',
+    `cat <<'EOF'\n$(git commit ${NV} -m x)\nEOF`,
+    "echo $'a\\tb'",
+  ]);
+});
+
+test('no-verify guard keeps the env summary incremental across many assignments', () => {
+  const plain = Array.from({ length: 10000 }, (_, n) => `A${n}=1; ls; `).join('');
+  const keys = Array.from({ length: 10000 }, (_, n) => `GIT_CONFIG_KEY_${n}=x${n}; ls; `).join('');
+  expectFastBlock(`${plain}git commit -n -m x`);
+  expectFastBlock(`${keys}GIT_CONFIG_KEY_10000=core.hooksPath; git commit -m x`);
+});
+
+test('no-verify guard expands braces, reads $"…" strings and blocks persisted config includes', () => {
+  expectBlocked([
+    `git commit --no-{verify,x} -m x`,
+    'git commit -{n,m} x',
+    'git {commit,status} -n -m x',
+    '{git,commit} -n -m x',
+    `git commit $"${NV}" -m x`,
+    'git config include.path /tmp/x',
+    'git config --global include.path ~/.gitconfig-work',
+    "git config --global 'includeIf.gitdir:~/w/.path' /tmp/x",
+    'npx git commit -n -m x',
+    `npx --yes --package foo git push ${NV}`,
+    "npx -c 'git commit -n -m x'",
+    `npm exec -- git commit ${NV} -m x`,
+    'npm exec --package=foo -- git commit -n -m x',
+    `npm x git push ${NV}`,
+    'git {commit,x}{,}{,}{,}{,}{,}{,} -n -m x',
+    '{git,x}{,}{,}{,}{,}{,}{,} commit -n -m x',
+  ]);
+  expectFastBlock(`git commit -m x ${'{a,b}'.repeat(100000)} -n`);
+  expectAllowed([
+    'git commit -m "{a,b} and {c,d}"',
+    'echo {a,b}',
+    'ls {src,test}/*.js',
+    `git commit -m '[{a:1,b:2},{c:3,d:4}]'`,
+    'npx prettier --check .',
+    'npm exec -- eslint .',
+    'git config --get include.path',
+    `echo $"hello"`,
+    `gh pr create --body '${'{a,b}'.repeat(20)} never git push ${NV}'`,
+  ]);
+});
+
+test('shell lexer marks pipes, keeps here-strings and splits functions and case arms', () => {
+  const { lex } = require('../assets/techne/scripts/hooks/lib/shell');
+  const [, piped] = lex('a | b');
+  assert.strictEqual(piped.piped, true);
+  assert.strictEqual(lex('a || b')[1].piped, false);
+  assert.strictEqual(lex('a; b')[1].piped, false);
+  assert.deepStrictEqual(lex("bash <<< 'x y'")[0], { words: ['bash'], heredocs: ['x y'], piped: false, braceWords: [] });
+  assert.deepStrictEqual(lex("echo {a,b} '{c,d}' x\\{e,f}")[0].braceWords, [1]);
+  assert.deepStrictEqual(lex('f() { x; }').map((s) => s.words), [['f'], ['{', 'x'], ['}']]);
+  assert.ok(lex('case a in a) b ;; esac').some((s) => s.words.length === 1 && s.words[0] === 'b'));
+});
+
+test('pre hooks exit on their verdict even when something keeps the event loop alive', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'techne-keepalive-'));
+  const keepAlive = path.join(dir, 'keep-alive.js');
+  fs.writeFileSync(keepAlive, 'setInterval(() => {}, 1000);\n');
+  const env = { ...process.env, EXONOUS_HOOK_PROFILE: '', EXONOUS_DISABLED_HOOKS: '' };
+  const run = (payload) => {
+    const started = Date.now();
+    const res = spawnSync(process.execPath, ['-r', keepAlive, RUN, 'pre:bash:no-verify'], { input: JSON.stringify(payload), encoding: 'utf8', timeout: 30000, env });
+    return { ...res, ms: Date.now() - started };
+  };
+  try {
+    const blocked = run({ tool_input: { command: `perl -e 'system("git commit -n")'` } });
+    assert.strictEqual(blocked.status, 2, `block verdict must exit 2 (signal ${blocked.signal})`);
+    assert.match(blocked.stderr, /git commit -n skips the commit hooks/);
+    const allowed = run({ tool_input: { command: 'git status' } });
+    assert.strictEqual(allowed.status, 0, `allow verdict must exit 0 (signal ${allowed.signal})`);
+    const cursor = run({ cursor_version: '1.0', tool_input: { command: 'git status' } });
+    assert.strictEqual(cursor.status, 0);
+    assert.strictEqual(cursor.stdout, '{}');
+    for (const res of [blocked, allowed, cursor]) assert.ok(res.ms < 4000, `verdict took ${res.ms} ms`);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
