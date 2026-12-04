@@ -42,7 +42,9 @@ Derive **5–7** structurally different layouts from content and behavior. For a
 <skill-dir>/scripts/ui-design concept-seed --scope surface --mode <mode>
 ```
 
-The engine deals three structures for equal cards (kicker **THE ROLL**, steer, re-roll). With image gen + comp default (`.impeccable/config.json`), each card declares a comp under `.impeccable/mocks/decision/` per [visualize.md](visualize.md). Anchor identity via reference screenshot + structure-led prompt (`generate-image --ref`). Without images or under code-led default, cards carry `wireframe` schematics from:
+The MODE RULES block it prints comes from [mode-persuade.md](mode-persuade.md), [mode-operate.md](mode-operate.md) or [mode-read.md](mode-read.md); keep those sections authoritative for directions and comps.
+
+The engine deals three structures for equal cards (kicker **THE ROLL**, steer, re-roll). With image gen + comp default (`.impeccable/config.json`), each card declares a comp under `.impeccable/mocks/decision/` per [visualize.md](visualize.md). Anchor identity by giving the harness image tool the reference screenshot plus a structure-led prompt. Without images or under code-led default, cards carry `wireframe` schematics from:
 
 ```bash
 <skill-dir>/scripts/ui-design serve-question --schema
@@ -157,14 +159,13 @@ Exit **2** → gate failed (read message, fix, advance again). Do not write late
 
 **Phase discipline:** exit code **2** from any engine verb means the open gate failed—read stderr, fix, rerun **that** phase work, then `build-phase advance` again. Never author **sections**, **motion**, or **responsive** assets while **spec**, **plates**, or **hero** gates remain open.
 
-**spec phase commands:**
+**spec phase commands** (author and inspect the regions file per [region-map.md](region-map.md)):
 
 ```bash
 <skill-dir>/scripts/ui-design comp-spec --comp <comp> --grid
 <skill-dir>/scripts/ui-design comp-spec --comp <comp> --regions <regions-file>
 <skill-dir>/scripts/ui-design comp-spec --print
 <skill-dir>/scripts/ui-design font-match --measure <text-region-id>
-<skill-dir>/scripts/ui-design font-match --rank <region-id> --text "..." [--candidates <faces...>]
 ```
 
 Regions file: kinds `plate` / `image` / `texture` for painted ink; `text` / `control` / `chrome` for code; every region has `note`. Oversized text regions must split. `--snap` behavior and explicit `box` as documented by engine.
@@ -174,7 +175,7 @@ Regions file: kinds `plate` / `image` / `texture` for painted ink; `text` / `con
 - Every visible ink blob gets a region; unnamed comp material is refused.
 - `text` / `control` / `chrome` larger than ~¼ of comp area must decompose into inner regions (columns are not single elements).
 - Notes describing painted illustration/photo/texture under a code kind → reclassify as raster kind or rewrite note.
-- Lead text region must be **measured** and **ranked** via `font-match`; never hand-write `chosen` faces into spec.
+- Lead text region must be **measured** via `font-match --measure`; never hand-write `chosen` faces into spec. `--rank` is disabled here (it loads candidates from Google Fonts): order candidates by the catalog and judge the proof by eye.
 - Icon-sized SVG only under ~64px and few paths; diagrams, notation, leader art → plates.
 - Spec is exhaustive: no invented borders/chrome absent from comp except font substitution, icon glyph substitution, and comp typos flagged as defects.
 - Plate boxes must contain full artwork (`bleed: true` only when page truly crops there).
@@ -187,11 +188,14 @@ Regions file: kinds `plate` / `image` / `texture` for painted ink; `text` / `con
 <skill-dir>/scripts/ui-design comp-spec --crop <region-id>
 <skill-dir>/scripts/ui-design comp-spec --plate-prompt <region-id> --background transparent
 <skill-dir>/scripts/ui-design comp-spec --plate-prompt <region-id> --background opaque
-<skill-dir>/scripts/ui-design generate-image --ref <crop.png> --prompt-file <prompt.txt> --out <plate.png> --size <WxH> --quality high --background transparent
 <skill-dir>/scripts/ui-design embed-prompt <plate> --prompt-file <prompt.txt>
 ```
 
+Render each plate with the harness image tool between `--plate-prompt` and `embed-prompt`; the engine's `generate-image` is disabled here.
+
 Parallel plates → **exo-designer** + [degraded/asset-producer.md](degraded/asset-producer.md). Comp crop is reference only—not shipping pixels. `--force` only when user downgrades comp authority (quote reason).
+
+Before any page code, run the plan and asset review in [component-review.md](component-review.md); the hero phase stays closed until the user accepts it.
 
 **hero phase commands:**
 
@@ -250,8 +254,7 @@ All via `<skill-dir>/scripts/ui-design <verb>`. Common flags:
 | `build-phase` | `start --direction`, `start --comp`, `advance`, `scaffold`, `record hero` |
 | `comp-spec` | `--comp`, `--grid`, `--regions`, `--print`, `--crop`, `--plate-prompt`, `--background transparent\|opaque` |
 | `comp-diff` | `--comp`, `--build`, `--spec`, `--out-dir` |
-| `font-match` | `--measure`, `--rank`, `--text`, `--candidates` |
-| `generate-image` | `--ref`, `--prompt-file`, `--out`, `--size`, `--quality`, `--background` |
+| `font-match` | `--measure` (`--rank` disabled) |
 | `embed-prompt` | `<image>`, `--prompt`, `--prompt-file`, `--read`, `--scan` |
 | `detect` | `--json`, targets |
 | `surface-brief` | `read`, `write` |
@@ -326,8 +329,7 @@ Verdict pass caps at **two unattended rounds**; user may fund more when attended
 | `build-phase` | `start --direction`, `start --comp`, `advance`, `scaffold`, `record hero` |
 | `comp-spec` | `--comp`, `--grid`, `--regions`, `--print`, `--crop`, `--plate-prompt`, `--background transparent\|opaque`, `--force`, `--reason` |
 | `comp-diff` | `--comp`, `--build`, `--spec`, `--out-dir` |
-| `font-match` | `--measure <region>`, `--rank <region>`, `--text "..."`, `--candidates <faces...>` |
-| `generate-image` | `--ref`, `--prompt`, `--prompt-file`, `--out`, `--out-dir`, `--size`, `--quality`, `--background`, `--crop`, `--plate-prompt`, `--direction`, `--kind` |
+| `font-match` | `--measure <region>` (`--rank` disabled: network) |
 | `embed-prompt` | `<image>`, `--prompt`, `--prompt-file`, `--read`, `--scan`, `--ref`, `--size`, `--quality`, `--out` |
 | `detect` | `--json`, markup paths |
 | `surface-brief` | `read`, `write` |

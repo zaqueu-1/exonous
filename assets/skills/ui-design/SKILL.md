@@ -2,7 +2,7 @@
 name: ui-design
 description: Use for any frontend or UI design work—new surfaces, redesigns, critique, technical audit, polish, refinement, or live browser iteration. Covers landing pages, marketing, dashboards, product UI, shells, components, forms, settings, onboarding, empty states, hierarchy, accessibility, motion, typography, color, and design-system tokens. Not for backend-only or non-visual tasks.
 user-invocable: true
-argument-hint: "[shape · audit|critique · animate|bolder|colorize|delight|layout|overdrive|quieter|typeset · adapt|clarify|distill · harden|onboard|optimize|polish · init|document|extract|live] [target]"
+argument-hint: "[shape · audit|critique · animate|bolder|colorize|delight|layout|overdrive|quieter|typeset · adapt|clarify|distill · harden|onboard|optimize|polish · init|document|extract|live|generate] [target]"
 ---
 
 Ship UI with a point of view: complete artifacts, brief-aligned craft, bounded verification (one batched desktop+mobile or native device capture pass, one fix batch, optional confirm—then hand off).
@@ -43,6 +43,7 @@ Brief overrides model taste. Refinement keeps identity; redesign replaces look v
 | animate / colorize / typeset / layout / delight / overdrive | Enhance | Targeted lift | matching refs |
 | clarify / adapt / optimize | Fix | Copy / responsive / perf | matching refs |
 | live | Iterate | Browser variants | live |
+| generate | Iterate | Variants of a named element, no manual pick | generate |
 
 Playbooks live under `reference/<name>.md` except native audit/adapt suffix `.native.md`.
 
@@ -52,7 +53,11 @@ Bare invoke → routing playbook menu (never auto-run). Named cmd → load playb
 
 `teach` = init. After init, skip context rerun; native platform refs load from init when needed.
 
-Pin: `exonous ui-design pin …`. Hooks: `/ui-design hooks …` → hooks playbook. Doctor: `/ui-design doctor` → doctor playbook. Report `CONTEXT_STALE`; never silent repair unless user asks or `auto` severity.
+Hooks: `/ui-design hooks …` → hooks playbook (status, ignores and reset only). Doctor: `/ui-design doctor` → doctor playbook. Report `CONTEXT_STALE`; never silent repair unless user asks or `auto` severity.
+
+Rendered check for web: `exonous ui-design shot <page>` captures it locally at the shipped sizes.
+
+The engine runs offline here. Sign-in, account, upload, telemetry and network verbs (`login`, `foundations`, `generate-image`, `font-fetch`, `font-match --rank`, …) exit 2 with a reason, and so does any URL that is not localhost, 127.0.0.1, [::1] or a host-less file: path. A local page can still redirect or load remote assets in the capture browser; that traffic is the page's, not the engine's. Use the harness image tool for comps and plates, and never retry a refused verb another way.
 
 ## Style modules
 

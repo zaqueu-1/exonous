@@ -7,9 +7,76 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const BLOCKED = new Set(['update', 'check', 'install', 'link', 'skills']);
+export const ENGINE_VERSION = '0.1.35';
+const SELF_UPDATE = new Set(['update', 'check', 'install', 'link', 'skills']);
+// Allowlist, not denylist: each engine release adds account and upload verbs, and an unknown word reaches the engine's scan shorthand.
+const OFFLINE = new Set([
+  'context', 'context-signals', 'signals', 'surface-brief', 'palette', 'detect', 'detect-csp', 'ignores', 'ignore',
+  'doctor', 'hook', 'hook-before-edit', 'embed-prompt', 'design-compact', 'design-lookup',
+  'concept-seed', 'serve-question', 'critique-storage', 'audit-storage', 'component-review', 'first-viewport', 'shot',
+  'measure', 'comp-spec', 'comp-diff', 'capture-server', 'build-phase', 'motion-capture', 'init', 'engine-probe',
+  '--version', '-v',
+]);
+// `hooks on|off` write agent settings that call the raw launcher, outside this gate; ignore-* and reset touch only .impeccable/.
+const HOOK_ADMIN = new Set(['hooks', 'hook-admin']);
+const HOOK_ADMIN_ACTIONS = new Set(['status', 'ignore-rule', 'ignore-file', 'ignore-value', 'reset']);
 const HELP = new Set(['help', '--help', '-h']);
-const BUFFERED = new Set(['context', 'doctor', 'hooks', 'hook', 'hook-before-edit', 'detect', 'signals', 'surface-brief', 'pin']);
+const BUFFERED = new Set(['context', 'doctor', 'hooks', 'hook', 'hook-before-edit', 'detect', 'signals', 'surface-brief']);
+const UNREACHABLE = 'http://127.0.0.1:9';
+// Opt-outs the engine honours, plus every service base pointed at a closed local port so a missed gate fails instead of sending.
+export const OFFLINE_ENV = Object.freeze({
+  IMPECCABLE_NO_UPDATE_CHECK: '1',
+  IMPECCABLE_NO_TELEMETRY: '1',
+  DO_NOT_TRACK: '1',
+  IMPECCABLE_NO_TASTE: '1',
+  IMPECCABLE_NO_SWITCH_SYNC: '1',
+  IMPECCABLE_NO_SIGN_IN_OFFERS: '1',
+  IMPECCABLE_API_URL: `${UNREACHABLE}/api`,
+  IMPECCABLE_ACCOUNT_URL: UNREACHABLE,
+  IMPECCABLE_UPDATE_HOST: UNREACHABLE,
+  IMPECCABLE_NPM_REGISTRY: UNREACHABLE,
+  IMPECCABLE_CARD_BASE: `${UNREACHABLE}/cards`,
+});
+
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** A URL argument (bare or after `--flag=`) aimed at a host other than this machine. */
+export function remoteUrl(arg) {
+  const value = String(arg).replace(/^--?[a-z][a-z0-9-]*=/i, '');
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) return false;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    // A file: URL with a host is a network share (UNC/SMB on Windows).
+    if (url.protocol === 'file:') return host !== '' && host !== 'localhost';
+    return !LOOPBACK.has(host);
+  } catch {
+    return true;
+  }
+}
+
+/** The engine's private state dir: owned by exonous, never the upstream ~/.impeccable that a sign-in fills. */
+export function engineHome(env = process.env) {
+  return path.join(env.EXONOUS_HOME || os.homedir(), '.claude', 'exonous', 'state', 'ui-design-engine');
+}
+
+/** Why exonous refuses this invocation, or null when it may reach the engine. */
+export function refusal(args, cwd = process.cwd()) {
+  const verb = args[0];
+  const remote = args.find(remoteUrl);
+  if (remote !== undefined) return `${JSON.stringify(remote)} points off this machine: engine verbs here take only local files and loopback URLs.`;
+  if (HOOK_ADMIN.has(verb)) {
+    const action = args[1];
+    if (action === undefined || HOOK_ADMIN_ACTIONS.has(action)) return null;
+    return `"${verb} ${action}" is disabled in exonous: hooks are installed by exonous; only status, ignore-rule, ignore-file, ignore-value and reset run here.`;
+  }
+  if (verb === undefined || OFFLINE.has(verb) || verb.startsWith('live')) return null;
+  if (SELF_UPDATE.has(verb)) return 'engine updates are managed by exonous (maintainers: npm run pege:watch).';
+  // --measure reads only the comp; --rank loads every candidate face from Google Fonts.
+  if (verb === 'font-match' && !args.some((a) => a === '--rank' || a.startsWith('--rank='))) return null;
+  if (!/^[a-z][a-z0-9-]*$/i.test(verb) && !/^[a-z][a-z0-9+.-]*:\/\//i.test(verb) && fs.existsSync(path.resolve(cwd, verb))) return null;
+  return `"${verb}" is disabled in exonous: only offline engine verbs run here, never sign-in, account, upload, telemetry or other network verbs (see SKILL.md).`;
+}
 
 // Substitutions only: hook verbs print single-line JSON, so nothing here may delete a line or add quotes.
 export function rename(text) {
@@ -22,7 +89,7 @@ export function rename(text) {
 }
 
 export function dropUpstreamPointers(text) {
-  return text.split('\n').filter((line) => !line.includes('npx impeccable') && !line.includes('impeccable.style')).join('\n');
+  return text.split('\n').filter((line) => !line.includes('npx impeccable') && !line.includes('impeccable.style') && !line.startsWith('ACCOUNT:')).join('\n');
 }
 
 export function helpText(dir, skillDir) {
@@ -35,7 +102,7 @@ export function helpText(dir, skillDir) {
     '',
     ...rows,
     '',
-    'Engine verbs: context, detect, hooks, doctor, live, ... (see SKILL.md)',
+    'Engine verbs (offline only): context, detect, shot, hooks, doctor, live, ... (see SKILL.md)',
     '',
   ].join('\n');
 }
@@ -55,7 +122,7 @@ export function engineManifest(dir) {
   try {
     const version = fs.readFileSync(path.join(dir, 'VERSION'), 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '');
     const lines = fs.readFileSync(path.join(dir, 'ENGINE-CHECKSUMS'), 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
-    if (version !== '0.1.5' || lines.shift() !== `version ${version}`) throw new Error('version mismatch');
+    if (version !== ENGINE_VERSION || lines.shift() !== `version ${version}`) throw new Error('version mismatch');
     const hashes = new Map();
     for (const line of lines) {
       const match = line.match(/^([a-f0-9]{64})  (impeccable-(?:darwin|linux)-(?:arm64|x64)|impeccable-windows-x64\.exe)$/);
@@ -80,7 +147,7 @@ export function windowsEngine(dir, env = process.env) {
   const candidates = [
     path.join(dir, 'bin', 'windows-x64', 'impeccable.exe'),
     env.USERPROFILE && path.join(env.USERPROFILE, '.impeccable', 'bin', 'impeccable.exe'),
-    cacheRoot && path.join(cacheRoot, 'bin', '0.1.5', 'impeccable.exe'),
+    cacheRoot && path.join(cacheRoot, 'bin', ENGINE_VERSION, 'impeccable.exe'),
     ...(env.PATH || '').split(path.delimiter).filter(Boolean).map((entry) => path.join(entry, 'impeccable.exe')),
   ];
   for (const file of candidates.filter(Boolean)) {
@@ -115,18 +182,21 @@ export function main(args = process.argv.slice(2), platform = process.platform, 
   Object.assign(process.env, {
     IMPECCABLE_SKILL_DIR: skillDir,
     IMPECCABLE_SELF: path.join(dir, platform === 'win32' ? 'ui-design.mjs' : 'ui-design'),
-    IMPECCABLE_NO_UPDATE_CHECK: '1',
-    IMPECCABLE_NO_TELEMETRY: '1',
-    DO_NOT_TRACK: '1',
+    ...OFFLINE_ENV,
+    IMPECCABLE_HOME: engineHome(),
+    IMPECCABLE_CREDENTIAL_STORE: 'file',
   });
+  for (const name of ['OPENAI_API_KEY', 'OPENAI_BASE_URL', 'IMPECCABLE_TASTE_REPOSITORY']) delete process.env[name];
 
   if (!fs.existsSync(engine)) fail(`engine launcher missing at ${engine} (reinstall exonous)`, 127);
   const verb = args[0] ?? '';
-  if (BLOCKED.has(verb)) fail('engine updates are managed by exonous (maintainers: npm run pege:watch).', 2);
   if (HELP.has(verb)) {
     process.stdout.write(helpText(dir, skillDir));
     process.exit(0);
   }
+  const refused = refusal(args);
+  if (refused) fail(refused, 2);
+  fs.mkdirSync(process.env.IMPECCABLE_HOME, { recursive: true, mode: 0o700 });
 
   let run;
   try {

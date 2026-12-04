@@ -20,9 +20,9 @@ try {
     }
     $version = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'VERSION') -Raw).Replace("`r`n", "`n")
     if ($version.EndsWith("`n")) { $version = $version.Substring(0, $version.Length - 1) }
-    if ($version -cne '0.1.5') { Refuse 'VERSION mismatch' }
+    if ($version -cne '0.1.35') { Refuse 'VERSION mismatch' }
     $lines = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'ENGINE-CHECKSUMS'))
-    if ($lines.Count -lt 2 -or $lines[0] -cne 'version 0.1.5') { Refuse 'manifest version missing or mismatched' }
+    if ($lines.Count -lt 2 -or $lines[0] -cne 'version 0.1.35') { Refuse 'manifest version missing or mismatched' }
     $hashes = @{}
     foreach ($line in $lines[1..($lines.Count - 1)]) {
         if ($line -cnotmatch '^([a-f0-9]{64})  (impeccable-(?:darwin|linux)-(?:arm64|x64)|impeccable-windows-x64\.exe)$') { Refuse 'invalid manifest entry' }
@@ -35,7 +35,7 @@ try {
     if (-not $expected) { Refuse 'manifest missing Windows x64 hash' }
     $cacheRoot = $env:IMPECCABLE_HOME
     if (-not $cacheRoot) { $cacheRoot = Join-Path $env:USERPROFILE '.impeccable' }
-    $cached = Join-Path $cacheRoot 'bin\0.1.5\impeccable.exe'
+    $cached = Join-Path $cacheRoot 'bin\0.1.35\impeccable.exe'
     $candidates = @(
         (Join-Path $PSScriptRoot 'bin\windows-x64\impeccable.exe'),
         (Join-Path $env:USERPROFILE '.impeccable\bin\impeccable.exe'),

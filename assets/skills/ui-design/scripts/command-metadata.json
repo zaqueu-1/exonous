@@ -4,7 +4,7 @@
     "argumentHint": "[feature description]"
   },
   "init": {
-    "description": "Capture product truth in PRODUCT.md through a short interview; offers DESIGN.md when code exists and pre-configures live mode. Run once per project.",
+    "description": "Capture product truth in PRODUCT.md through a short interview and pre-configure live mode; visual decisions stay with new-work. Run once per project.",
     "argumentHint": ""
   },
   "document": {
@@ -18,6 +18,10 @@
   "live": {
     "description": "Browser variant mode: pick an element, choose an action, and review generated HTML+CSS alternatives hot-swapped into the running dev server.",
     "argumentHint": ""
+  },
+  "generate": {
+    "description": "Shortcut into live mode for a named element: resolve it on the open page and deliver the requested number of variants in one direction, ready to cycle and accept.",
+    "argumentHint": "[count] [direction] variants of [element]"
   },
   "adapt": {
     "description": "Make a surface work across screen sizes, input types and platforms, including native conventions.",

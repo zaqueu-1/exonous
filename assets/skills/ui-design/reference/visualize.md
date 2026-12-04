@@ -13,15 +13,11 @@ Runs inside open `build-phase` **comps** gate:
 # or: build-phase start --comp <approved-comp>
 ```
 
-`<skill-dir>/scripts/ui-design generate-image` refuses writes under `.impeccable/mocks/` until `start` ran; native image tools follow the same order.
+Images come from the harness's own image tool; exonous disables the engine's `generate-image` (it sends prompts to a remote API). Write nothing under `.impeccable/mocks/` before `start` ran.
 
 Save three high-fidelity north-star comps under `.impeccable/mocks/` with prompt sidecars. Frame: portrait device size for native/mobile-first; landscape for desktop web.
 
-Build thread owns prompts (full direction context). Established worlds: reference screenshot via harness input or:
-
-```bash
-<skill-dir>/scripts/ui-design generate-image --ref <screenshot> --prompt-file <file> --out <path> --size <WxH> --quality high
-```
+Build thread owns prompts (full direction context). Established worlds: pass the reference screenshot to the harness image tool as an input image.
 
 Reference carries chrome/palette/type—not copied page content. Trio = decision comp plus **two variations** on what the first held fixed.
 
@@ -51,8 +47,9 @@ Before page code, produce plates:
 ```bash
 <skill-dir>/scripts/ui-design comp-spec --crop <region-id>
 <skill-dir>/scripts/ui-design comp-spec --plate-prompt <region-id> --background transparent   # or opaque
-<skill-dir>/scripts/ui-design generate-image --ref <crop.png> --prompt-file <prompt.txt> --out <plate.png> --size <WxH> --quality high --background transparent
 ```
+
+Then render the plate with the harness image tool from the crop and the printed prompt, at the spec size (transparent for cutouts).
 
 Parallel batch: spawn **exo-designer** with [degraded/asset-producer.md](degraded/asset-producer.md).
 
@@ -65,7 +62,7 @@ Parallel batch: spawn **exo-designer** with [degraded/asset-producer.md](degrade
 <skill-dir>/scripts/ui-design embed-prompt --scan <asset-dir...>
 ```
 
-`generate-image` embeds automatically; native tools must run `embed-prompt` after. Stock/pre-existing rasters embed **origin** instead of prompt.
+Run `embed-prompt` after every generated image. Stock/pre-existing rasters embed **origin** instead of prompt.
 
 Image format conversion: use converter from context `IMAGE_TOOLS` line; probe at most once per session if none listed.
 
@@ -95,29 +92,9 @@ Set `"approved": true` only on the chosen comp after explicit user/consent.
 
 ---
 
-## `generate-image` (API fallback)
+## No harness image tool
 
-Refuses writes under `.impeccable/mocks/` until `build-phase start` opened the comps phase (same rule for harness-native tools).
-
-```bash
-<skill-dir>/scripts/ui-design generate-image \
-  --ref <screenshot-or-crop> \
-  --prompt "<inline>" \
-  --prompt-file <file> \
-  --out <path.png> \
-  --size <WxH> \
-  --quality high|medium|low \
-  --background transparent|opaque
-```
-
-- **`--ref`** — identity anchor (existing page screenshot or comp crop)
-- **`--prompt` / `--prompt-file`** — mutually usable; file wins when both present
-- **`--out`** — create parent dirs first
-- **`--size`** — engine-supported dimensions matching viewport or plate aspect
-- **`--background`** — pair with cutout vs full-frame semantics (see plates section)
-- Embeds prompt into sidecar automatically on success
-
-When `OPENAI_API_KEY` (or engine context) is missing, use harness-native image generation then manual `embed-prompt`.
+Without an image tool in the harness there are no comps or plates: say so in one line, build code-led from the direction contract, and skip the comp round. Do not try to reach an image API from the engine.
 
 ---
 
