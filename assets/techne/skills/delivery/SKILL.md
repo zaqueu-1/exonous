@@ -1,6 +1,6 @@
 ---
 name: delivery
-description: Git branching and commits, GitHub operations via gh, CI/CD and release readiness, Docker/Compose, Kubernetes manifests, and Jira issue sync. Use for PR workflow, deployments, containers, K8s YAML, pipeline failures, or ticket-driven delivery.
+description: Git branching and commits, GitHub operations via gh, CI/CD and release readiness, Docker/Compose, Kubernetes manifests, Terraform, and Jira issue sync. Use for PR workflow, deployments, containers, K8s YAML, pipeline failures, or ticket-driven delivery.
 ---
 
 End-to-end delivery: version control hygiene, GitHub automation, shipping to production, container images, cluster manifests, and issue-tracker alignment. Delegate deep app code to stack skills; use **exo-devops** / **exo-infra** for org-specific platform choices and **exo-qa** before merge.
@@ -32,4 +32,5 @@ End-to-end delivery: version control hygiene, GitHub automation, shipping to pro
 | [reference/deployment-patterns.md](reference/deployment-patterns.md) | Rollout strategies, CI/CD stages, health endpoints, env validation, prod checklist |
 | [reference/docker-patterns.md](reference/docker-patterns.md) | Compose dev stacks, networking, volumes, image hardening, debug |
 | [reference/kubernetes-patterns.md](reference/kubernetes-patterns.md) | Deployments, probes, RBAC, HPA/PDB, Jobs, kubectl diagnosis |
+| [reference/terraform.md](reference/terraform.md) | Terraform/OpenTofu layout, state, plan/apply in CI |
 | [reference/jira-integration.md](reference/jira-integration.md) | MCP or REST access, JQL, transitions, ticket analysis templates |

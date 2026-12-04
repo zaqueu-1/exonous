@@ -31,3 +31,4 @@ Covers general Python style, pytest strategy, Django (including DRF), and FastAP
 | [reference/python-testing.md](reference/python-testing.md) | pytest fixtures, mocks, async tests, coverage |
 | [reference/django.md](reference/django.md) | Models, DRF, caching, signals, ORM performance |
 | [reference/fastapi.md](reference/fastapi.md) | App factory, DI, Pydantic v2, services, httpx tests |
+| [reference/celery.md](reference/celery.md) | Celery tasks in Django: retries, publish-after-commit, beat, testing |

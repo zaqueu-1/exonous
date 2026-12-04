@@ -89,6 +89,11 @@ def with_backoff(fn, attempts: int = 3):
 
 When the provider supports ephemeral cache blocks, mark long static system instructions; keep variable user content outside the cached segment. Worth it when the stable prefix exceeds ~1k tokens and repeats across calls.
 
+- Order tools, then system, then examples, then changing content; a hit needs a byte-identical prefix, including tool schemas and any request settings that feed it.
+- Confirm hits from the usage cache read/write counters, not from assumptions.
+- A cache key or handle is a routing hint, not authorization: check access before reuse and scope by user/workspace, model and content revision.
+- Do not pad a prompt just to reach the minimum cacheable size.
+
 ## Pipeline composition
 
 ```python

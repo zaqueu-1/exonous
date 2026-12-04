@@ -60,8 +60,18 @@ kubectl apply -f deploy.yaml --dry-run=server
 | Pending | Insufficient quota, selectors, taints |
 | OOMKilled | Raise limit or fix leak |
 
+### Pods replaced with zero restarts
+
+A young pod showing `RESTARTS 0` may be a replacement, not a crash. Compare Pod UID and `creationTimestamp` with an earlier reading; a new UID means replaced. `kubectl get events` is often empty (short TTL; some evictors emit none). Node-pressure evictions leave the old pod as `Evicted`.
+
+| Observation | Cause | Confirm |
+|-------------|-------|---------|
+| New ReplicaSet, template differs only by `kubectl.kubernetes.io/restartedAt` | `rollout restart` | audit log: Deployment patch |
+| Same ReplicaSet, same nodes | API eviction (descheduler, `kubectl drain`) | audit log: `pods/eviction` create |
+| Same ReplicaSet, a node added or removed | Node reclaim (spot, autoscaler, upgrade) | node AGE |
+
 ## Anti-patterns
 
-`:latest`; no resources; `cluster-admin` for app SA; plaintext secrets in ConfigMap; PDB with `minAvailable: 0`.
+`:latest`; no resources; `cluster-admin` for app SA; plaintext secrets in ConfigMap; PDB with `minAvailable: 0`; `whenUnsatisfiable: ScheduleAnyway` plus a descheduler plugin that also enforces soft spread (evicts every run; use `DoNotSchedule` or keep spare capacity).
 
 Related: **techne:delivery** deployment ref for CI → image → rollout; **exo-infra** for cluster provisioning.
