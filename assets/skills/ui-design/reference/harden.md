@@ -59,6 +59,8 @@ Responsive type: `clamp()`; 16px body floor on mobile (14px only for truly secon
 <button className="px-4 py-2">Submit</button>
 ```
 
+Arabic-script languages (Arabic, Persian, Urdu, Pashto, Kurdish): keep ZWNJ (U+200C) through storage and sanitizers; treat Yeh (U+06CC vs U+064A) and Kaf (U+06A9 vs U+0643) variants as equal for search and validation while storing the original; use `Intl.NumberFormat('fa-IR'|'ar-SA')` for digits and `Intl.DateTimeFormat` for calendars (Jalali for `fa-IR`, Hijri via the `-u-ca-islamic` extension).
+
 RTL: logical properties (`margin-inline-start`, `padding-inline`, `border-inline-end`) or `[dir="rtl"]` transforms.
 
 UTF-8 everywhere; test CJK and emoji. Preserve canonical stored text; derive search-normalized values separately. Do not strip meaningful diacritics, joiners, or other script characters to simplify matching.
@@ -82,7 +84,7 @@ Graceful degradation: core path without JS where possible; alt text; progressive
 
 ### Edge cases
 
-Gestures: handle `pointercancel`, lost pointer capture, and window blur; define extra-pointer behavior. Resolve scroll conflicts without trapping the page; clear drag state and recover to a usable position after interruption.
+Gestures: handle `pointercancel`, lost pointer capture, release outside the element, and window blur; define extra-pointer behavior (a second finger mid-drag either leaves the first in charge or ends the drag cleanly). On any interruption clear the dragging state and release capture; the next tap must work without a reload. Resolve scroll conflicts without trapping the page; clear drag state and recover to a usable position after interruption.
 
 Empty, loading (named operation, estimates), large data (pagination/virtual scroll), double-submit guards, race handling, optimistic rollback, permission states with explanation, browser feature detection + polyfills.
 
@@ -112,6 +114,8 @@ const throttledScroll = throttle(handleScroll, 100);
 ## Testing
 
 Manual: extremes, locales, offline, 3G throttle, screen reader, keyboard-only, old browsers. Screenshots prove layout only; gesture evidence names the actual device, OS, and browser engine tested, including interruption and recovery.
+
+Each gesture fix gets a behavioral regression test when the runner can drive input.
 
 Automated: unit edge cases, integration errors, E2E critical paths, visual regression, axe/WAVE.
 

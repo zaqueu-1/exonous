@@ -52,6 +52,13 @@ Fewest roles/families for unmistakable hierarchy. Combine size, weight, space, t
 
 No decorative type that hurts comprehension; no second family without a role only it can fill.
 
+## Line breaks and optical alignment
+
+- Balanced headings and short centered blocks, pretty body (see Apply). Hand-break a heading only between phrases and check every width; deliberate uneven breaks are rare.
+- Trim label whitespace with `text-box: trim-both cap alphabetic` on the label element, not the flex container: in `inline-flex` the text is an anonymous item the trim never reaches, so wrap it in `<span style="display:block">`.
+- A fallback face needs `size-adjust` equal to web-font cap height over fallback cap height; the ascent/descent overrides alone only change what trim removes.
+- Judge rendered labels; mixed-case text still looks low after trimming.
+
 ## Verify
 
 - Roles recognizable without reading copy.

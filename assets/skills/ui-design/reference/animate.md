@@ -56,6 +56,10 @@ One strong material idea beats stacked spectacle. List stagger: cap total delay;
 
 Exits faster than entrances. Natural deceleration e.g. `cubic-bezier(0.16, 1, 0.3, 1)`; avoid bounce/elastic by reflex. Long feedback feels like lag.
 
+## Hover
+
+Hover motion never moves the hit target or its neighbors. Keep the hovered element still; let a child carry the movement (`.card:hover .card-surface { transform: translateY(-2px); }`). A self-moving element slides away from a pointer near its edge and flickers. Optional previews wait for the pointer to settle: put `transition-delay` on the hover state only, so leaving is instant.
+
 ## Runtime implementation
 
 - CSS transitions/keyframes for declarative state.
