@@ -82,6 +82,19 @@ Slow nets: adaptive loading (`navigator.connection`); optimistic UI; prioritizat
 - **INP < 200ms:** break long tasks; defer JS; workers; less main-thread JS
 - **CLS < 0.1:** image/video dimensions; no inject-above-content; `aspect-ratio`; reserve ad/embed space
 
+### Layout shift causes
+
+| Cause | Fix |
+|---|---|
+| Web font swap over a mismatched fallback | Fallback `@font-face` with `size-adjust` plus ascent/descent/line-gap overrides computed from the real font (guessed numbers only relocate the shift); preload only above-fold faces; icon fonts become inline SVG with width/height |
+| Images, video, embeds without intrinsic size | `width`/`height` attributes with `height:auto; max-width:100%`, or `aspect-ratio`; store dimensions at upload; size the avatar wrapper, not the image; embeds in a `min-height` wrapper; inline SVG gets width/height |
+| Late data | Reserve space or grow where nothing is pushed; keep old data visible while refetching; Suspense/`lazy` fallbacks at content size; `table-layout: fixed` |
+| Skeletons | Bar inside a box of the full `line-height`; row count from page size; render the real component in its loading state; include optional lines |
+| Changing numbers and labels | `font-variant-numeric: tabular-nums`; `min-width` in `ch` for counters; for a label that changes (Save to Saving...), stack every label in one grid cell and `visibility: hidden` the inactive ones |
+| Interaction | Form errors pushing the submit button, banners above the clicked row, a scrollbar vanishing under a dialog (`scrollbar-gutter: stable`), hover states that change weight or border: make the final size known before content arrives |
+
+Never hide, fade, or delay to mask a shift. Test cold cache, throttled network, 390px and 1440px; movement the user caused right as they asked is not a shift.
+
 ```css
 .image-container { aspect-ratio: 16 / 9; }
 ```

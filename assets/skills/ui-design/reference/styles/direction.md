@@ -70,7 +70,7 @@ Landings are visual: prefer project image tools, then seeded placeholder photogr
 
 ## Content bans
 
-No em-dash or en-dash as prose punctuation—hyphen or restructure sentences. No generic names, Acme-style brands, filler verbs (“elevate”, “seamless”, “unleash”), fake round stats, version stamps in hero, section-number eyebrows, locale/weather strips, scroll hints, pills on photos, decorative photo credits, v1.4.2 footers on marketing pages, or Jane-Doe avatars. Quotes ≤3 lines; clean attribution. Copy self-audit: fix broken or “performed humility” strings.
+No em-dash or en-dash as prose punctuation—hyphen or restructure sentences. No generic names, Acme-style brands, filler verbs (“elevate”, “seamless”, “unleash”), fake round stats, version stamps in hero, section-number eyebrows, locale/weather strips, scroll hints, pills on photos, decorative photo credits, v1.4.2 footers on marketing pages, or Jane-Doe avatars. Quotes ≤3 lines; clean attribution. Copy self-audit: fix broken or “performed humility” strings. Fuller rules: [copy.md](copy.md).
 
 ## AI visual tells (summary)
 

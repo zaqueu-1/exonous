@@ -59,6 +59,7 @@ Pin: `exonous ui-design pin …`. Hooks: `/ui-design hooks …` → hooks playbo
 | File | Use |
 |------|-----|
 | styles/direction | Anti-generic art direction |
+| styles/copy | Page text that reads as human-written |
 | styles/premium | Agency-grade polish |
 | styles/minimalist | Editorial restraint |
 | styles/brutalist | Raw/industrial |

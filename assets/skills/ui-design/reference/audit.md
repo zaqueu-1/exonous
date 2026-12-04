@@ -8,7 +8,7 @@ Execute measurable **implementation** checks; log findings for follow-up command
 
 ### 1 · Accessibility
 
-**Look for:** contrast below 4.5:1 (7:1 if targeting AAA); `prefers-reduced-motion` without a real alternative (flag useless global 0.01ms kills); missing roles/labels/states; keyboard traps or missing focus; weak landmarks/heading order; div-as-button patterns; weak alt text; unlabeled inputs and vague errors.
+**Look for:** contrast below 4.5:1 (3:1 for large text; 7:1 if targeting AAA); `prefers-reduced-motion` without a real alternative (flag useless global 0.01ms kills); missing roles/labels/states; keyboard traps or missing focus; weak landmarks/heading order; div-as-button patterns; weak alt text; unlabeled inputs and vague errors.
 
 **Rubric:** 0 = fails WCAG A · 1 = major gaps · 2 = partial effort · 3 = AA mostly met · 4 = AA solid, near AAA
 
@@ -26,7 +26,7 @@ Execute measurable **implementation** checks; log findings for follow-up command
 
 ### 4 · Responsive layout
 
-**Look for:** fixed widths breaking narrow viewports; touch targets under 44×44px; horizontal overflow; broken text scaling; missing breakpoints.
+**Look for:** fixed widths breaking narrow viewports; touch targets under 44×44px recommended, and never under the WCAG 2.2 SC 2.5.8 floor of 24×24 CSS px unless spacing keeps a 24px circle on the target clear of other targets, or the control is duplicated, inline in text, browser-styled, or size-essential; mouse-only handlers, pointer-drag surfaces without `touch-action`, or drag state never cleared on cancel, lost capture, or blur; horizontal overflow; broken text scaling; missing breakpoints; on pages that declare `dir="rtl"`, rendered physical `margin-left/right`, `text-align`, `float`, or `left/right` offsets and unmirrored directional icons (leave `left:50%` plus `translateX(-50%)` centering alone; `[dir=rtl]` overrides must reset the base property). An RTL-script `lang` without `dir` is a note, not a defect.
 
 **Rubric:** 0 = desktop-only · 1 = many mobile failures · 2 = works with rough edges · 3 = good · 4 = fluid all targets
 

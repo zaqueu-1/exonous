@@ -52,7 +52,7 @@ Breakpoints (typical): mobile 320–767; tablet 768–1023; desktop 1024+—or c
 
 Techniques: Grid/Flex reflow; container queries; `clamp()`; media queries; show/hide per context.
 
-Touch: larger targets; spacing; replace hover-only paths; touch feedback; thumb zones. Handle `pointercancel`, lost capture, blur, and extra pointers; arbitrate dragging against scrolling and restore a usable state after interruption.
+Touch: larger targets; spacing; replace hover-only paths; touch feedback; thumb zones. Handle `pointercancel`, lost capture, blur, and extra pointers; arbitrate dragging against scrolling and restore a usable state after interruption. Custom controls (sliders, drag surfaces, scrollable strips) need two checks: the primary drag completes, and a swipe across them still scrolls. Report what produced the evidence (emulated viewport, synthesized touch, engine, device) and name what stayed untested.
 
 Content: avoid heavy `display:none` downloads; progressive enhancement; lazy load; responsive images (`srcset`, `picture`).
 
@@ -92,7 +92,7 @@ Use pointer/hover queries:
   .button { padding: 12px 20px; }
 }
 @media (hover: hover) {
-  .card:hover { transform: translateY(-2px); }
+  .card:hover .card-surface { transform: translateY(-2px); }
 }
 @media (hover: none) {
   .card { /* active, not hover */ }
