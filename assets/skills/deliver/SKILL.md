@@ -46,6 +46,7 @@ Answer from code and memory first. Then ask one question at a time, each with a 
 
 - Trivial: a TodoWrite list, `step → verify: <check>`. No memory.
 - Standard/Complex: `exo-pm` (Complex: after `exo-cto`) returns tasks with **owner agent, files, done-check, dependencies, parallel marks**. The plan must be self-contained — an executor with zero context of this session must succeed with it.
+- Every done-check must discriminate: run it on the current tree first. If it already passes (a match on unrelated text, a test the change never touches), it proves nothing; tie it to what the task adds or removes.
 - Save it: `$M add plan --title "<goal>" --body-file <plan.md> --tag <area> --link file:<main path>`. `/deliver plan` stops here and prints the plan id.
 
 ## 4. Execute
@@ -73,13 +74,15 @@ Context: <navigator block / ADR ids that matter>
 
 **Report** (agent → coordinator): first line `{"status":"done|partial|blocked","cause":"…","risks":["…"]}`, then files touched, evidence (command → result), findings `file:line — impact — fix`. The coordinator reads reports, not diffs.
 
+Never rush a running agent: no "wrap up" nudges. Call it stalled only when it shows no sign of life (commit, report, tool activity), timed from its last sign, not from dispatch. Ask the user before stopping it; restart in a fresh worktree, never finish its work inline.
+
 ## 5. Verify and review
 
 Gate agents fetch the diff themselves (`git diff <base>...HEAD`) — the packet names the base and the acceptance criteria.
 
 | Gate | When |
 |---|---|
-| `exo-qa` | every Standard/Complex change; runs types, lint, affected tests, the changed path |
+| `exo-qa` | every Standard/Complex change; runs types, lint, affected tests, the changed path; also flags a guard, flag or abstraction that defends against a state this stack rules out, citing the proof (types, deploy config, call sites); never for input crossing a trust boundary |
 | `exo-security` | auth, input handling, secrets, dependencies, data exposure changed |
 | `exo-cto` | boundaries, abstractions or shared flows changed |
 | `exo-designer` | visible UI changed |
