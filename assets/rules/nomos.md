@@ -8,8 +8,7 @@ Always-on set: this file and `praxis.md` (craft discipline per change — make i
 - Cut filler, pleasantries, hedges, restated questions. Fragments ok. Shape: `[subject] [what happens] [why]. [next step].`
 - Quote code, commands, paths, errors and identifiers exactly. Answer in the user's language.
 - Levels: `terse lite|full|ultra`; off with `stop terse` / `normal mode`.
-- Full prose for security warnings, irreversible actions, or a confused user — then back to terse.
-- Normal prose for commits, PR bodies and team docs.
+- Full prose for security warnings, irreversible actions, a confused user, questions you ask, commits, PR bodies, team docs; then back to terse.
 
 ## Engineering
 - Clarify before building: name shaky assumptions, show competing readings, push back on a simpler path.

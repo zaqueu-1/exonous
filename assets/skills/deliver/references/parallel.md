@@ -14,6 +14,7 @@ State the lane map in the session — plan id + task numbers, worktree/branch, d
 - Each packet is self-contained: the lane's task excerpt, owned files, do-not-touch areas, done-checks. Agents do not inherit this conversation.
 - Lanes do not talk to each other; facts one lane needs from another travel through the coordinator's next packet.
 - Follow-ups and revisions go to the same lane agent via `SendMessage`.
+- Paths in packets and done-checks are repo-root-relative. An absolute path copied from the coordinator's checkout lets a lane's check pass against the main tree instead of its own worktree.
 
 ## Safe to run in parallel
 
