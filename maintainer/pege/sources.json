@@ -1,5 +1,5 @@
 {
-  "$comment": "MAINTAINER ONLY \u2014 never shipped (package.json `files`). Provenance + pins for every upstream this package interprets. `watch` = paths we consume (diffs here are relevant); `discover` = dirs where new upstream items appear (reported as adoption candidates). Update pins only after porting: `npm run upstream:watch -- --accept <id>`.",
+  "$comment": "MAINTAINER ONLY — never shipped (package.json `files`). Provenance + pins for every upstream this package interprets. `watch` = paths we consume (diffs here are relevant); `discover` = dirs where new upstream items appear (reported as adoption candidates). Update pins only after porting: `npm run upstream:watch -- --accept <id>`.",
   "brandTerms": [
     "\\bimpeccable\\b",
     "\\bemil\\b",
@@ -23,7 +23,7 @@
   "sources": [
     {
       "id": "techne",
-      "ref": "ef648e01899ba3e8dc6371642deaaf64b4477775",
+      "ref": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
       "license": "MIT",
       "kind": "content",
       "status": "rewritten",
@@ -122,7 +122,7 @@
         "rules"
       ],
       "notes": "71 upstream skills consolidated into 21 tron stack skills; rules, commands and the five quality hooks rewritten as own content. Port relevant changes by interpretation, then accept the pin.",
-      "acceptedAt": "2026-10-06",
+      "acceptedAt": "2026-12-04",
       "originality": {
         "upstream": [
           "skills/**/*.md",
@@ -139,7 +139,7 @@
     },
     {
       "id": "ui-motion",
-      "ref": "e8a175de22ae1e49370fc144c1f3bb9aeedf988d",
+      "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "license": "MIT",
       "kind": "content",
       "status": "rewritten",
@@ -172,30 +172,22 @@
           "assets/skills/native-ui"
         ]
       },
-      "repoEnv": "EXONOUS_SOURCE_02_URL"
+      "repoEnv": "EXONOUS_SOURCE_02_URL",
+      "acceptedAt": "2026-12-04"
     },
     {
       "id": "ui-design-styles",
-      "ref": "ce26fc25c0e5e8cab638f883de62d9a86ee5e45b",
+      "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
       "license": "MIT",
       "kind": "content",
       "status": "rewritten",
       "phase": 2,
       "local": "assets/skills/ui-design/reference/styles/ + assets/skills/ui-mockup/",
       "map": {
-        "skills/taste-skill": "ui-design/reference/styles/direction.md",
-        "skills/taste-skill-v1": "ui-design/reference/styles/direction.md",
-        "skills/brandkit": "ui-mockup/reference/brandkit.md",
-        "skills/output-skill": "ui-design/reference/styles/full-output.md",
-        "skills/gpt-tasteskill": "ui-design/reference/styles/direction.md",
-        "skills/soft-skill": "ui-design/reference/styles/premium.md",
-        "skills/image-to-code-skill": "ui-mockup/reference/image-to-code.md",
-        "skills/imagegen-frontend-mobile": "ui-mockup/reference/mobile-comps.md",
-        "skills/imagegen-frontend-web": "ui-mockup/reference/web-comps.md",
-        "skills/brutalist-skill": "ui-design/reference/styles/brutalist.md",
-        "skills/minimalist-skill": "ui-design/reference/styles/minimalist.md",
-        "skills/redesign-skill": "ui-design/reference/styles/redesign.md",
-        "skills/stitch-skill": "ui-design/reference/styles/design-md.md"
+        "skills/taste-skill/SKILL.md": "ui-design/reference/styles/direction.md",
+        "skills/taste-skill/references/copy.md": "ui-design/reference/styles/copy.md",
+        "skills/taste-skill/references/copy-voice.md": "ui-design/reference/styles/copy.md",
+        "skills/taste-skill/references/copy-tells.md": "ui-design/reference/styles/copy.md"
       },
       "discover": [
         "skills"
@@ -209,12 +201,12 @@
           "assets/skills/ui-mockup"
         ]
       },
-      "repoEnv": "EXONOUS_SOURCE_03_URL"
+      "repoEnv": "EXONOUS_SOURCE_03_URL",
+      "acceptedAt": "2026-12-04"
     },
     {
       "id": "ui-design",
-      "ref": "cd12f8660e2dde57b9615c8a6b8ea674101f9cfc",
-      "version": "skill-v4.3.1",
+      "ref": "1b869a1e565a7e7961b5b1f7698a85e11700f84e",
       "license": "Apache-2.0",
       "kind": "content+runtime",
       "status": "rewritten+wrapped",
@@ -241,7 +233,8 @@
           "assets/skills/ui-design"
         ]
       },
-      "repoEnv": "EXONOUS_SOURCE_04_URL"
+      "repoEnv": "EXONOUS_SOURCE_04_URL",
+      "acceptedAt": "2026-12-04"
     },
     {
       "id": "nomos-principles",
@@ -269,7 +262,7 @@
     },
     {
       "id": "nomos-terse",
-      "ref": "99aafe151a1be72be783e662858e8a0955add59f",
+      "ref": "41d4d9afb04a62a4ced3285326998b44895493b1",
       "license": "Apache-2.0",
       "kind": "content",
       "status": "rewritten",
@@ -291,12 +284,13 @@
           "assets/rules/nomos.md"
         ]
       },
-      "repoEnv": "EXONOUS_SOURCE_06_URL"
+      "repoEnv": "EXONOUS_SOURCE_06_URL",
+      "acceptedAt": "2026-12-04"
     },
     {
       "id": "praxis",
       "ref": "57a8bdd28e45ed41900ace0bafa2ff76dd9ed70f",
-      "license": "none declared \u2014 no LICENSE file upstream; principles interpreted, prose written here",
+      "license": "none declared — no LICENSE file upstream; principles interpreted, prose written here",
       "kind": "content",
       "status": "rewritten",
       "phase": 1,
@@ -319,8 +313,7 @@
     },
     {
       "id": "deliver-engine",
-      "ref": "87e87d34b2d8519e30d1af7d910fc98f2af4bc8d",
-      "version": "v1.16.0",
+      "ref": "6375d1e84d8a213a33e9a56dfacea5500f2a0d28",
       "license": "MIT",
       "kind": "runtime",
       "status": "replaced",
@@ -336,7 +329,8 @@
         "commands/gsd",
         "agents"
       ],
-      "repoEnv": "EXONOUS_SOURCE_08_URL"
+      "repoEnv": "EXONOUS_SOURCE_08_URL",
+      "acceptedAt": "2026-12-04"
     },
     {
       "id": "deliver-ideas",
@@ -397,8 +391,8 @@
     },
     {
       "id": "atlas",
-      "ref": "268a9d8886642eb7f9b2ce45f5ce27cdecf0f519",
-      "version": "0.8.1",
+      "ref": "a7158ac2f48ca646b4527341b76f930f2aeff87e",
+      "version": "0.12.1",
       "license": "MIT",
       "kind": "runtime",
       "status": "wrapped",
@@ -410,11 +404,12 @@
         "README.md"
       ],
       "discover": [],
-      "repoEnv": "EXONOUS_SOURCE_11_URL"
+      "repoEnv": "EXONOUS_SOURCE_11_URL",
+      "acceptedAt": "2026-12-04"
     },
     {
       "id": "biblos",
-      "ref": "f2eef4f49da71a758c91cf6cb97640c8b262ef81",
+      "ref": "4ee27f090c0a94546438fc4d38555e882ec8c49f",
       "license": "MIT",
       "kind": "runtime",
       "status": "wrapped",
@@ -425,11 +420,12 @@
         "packages/mcp/package.json"
       ],
       "discover": [],
-      "repoEnv": "EXONOUS_SOURCE_12_URL"
+      "repoEnv": "EXONOUS_SOURCE_12_URL",
+      "acceptedAt": "2026-12-04"
     },
     {
       "id": "browser",
-      "ref": "cf2eab96d96cad3d47ce769b9638815d1775500f",
+      "ref": "935322d4f5330811667b5393fa8137ccb8cbcb9d",
       "license": "Apache-2.0",
       "kind": "runtime",
       "status": "installed-external",
@@ -439,7 +435,7 @@
         "README.md"
       ],
       "discover": [],
-      "acceptedAt": "2026-10-06",
+      "acceptedAt": "2026-12-04",
       "repoEnv": "EXONOUS_SOURCE_13_URL"
     },
     {
