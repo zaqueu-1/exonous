@@ -262,3 +262,113 @@ test('stop checks exclude paths unsafe for Windows command shims', () => {
   else assert.match(res.stderr, /console\.log left in edited files/, 'POSIX permits paths containing spaces');
   assert.strictEqual(hook('stop:checks', { cwd: dir, session_id: session }).stderr, '', 'excluded paths are consumed too');
 });
+
+function formatterStub(dir, name, log) {
+  const bin = path.join(dir, 'node_modules', '.bin');
+  fs.mkdirSync(bin, { recursive: true });
+  const script = path.join(bin, process.platform === 'win32' ? `${name}.js` : name);
+  const line = `require('fs').appendFileSync(${JSON.stringify(log)}, JSON.stringify({ tool: ${JSON.stringify(name)}, cwd: process.cwd(), args: process.argv.slice(2) }) + '\\n');`;
+  fs.writeFileSync(script, `#!${process.execPath}\n${line}\n`, { mode: 0o755 });
+  if (process.platform === 'win32') fs.writeFileSync(path.join(bin, `${name}.cmd`), `@"${process.execPath}" "${script}" %*\r\n`);
+}
+
+function formatCalls(dir, file, tag) {
+  const log = path.join(dir, 'calls.log');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, 'export const value = 1;\n');
+  const session = `format-${tag}-${process.pid}`;
+  hook('post:edit-tracker', { cwd: dir, session_id: session, tool_input: { file_path: file } });
+  assert.strictEqual(hook('stop:checks', { cwd: dir, session_id: session }).code, 0);
+  return fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
+}
+
+test('stop checks run prettier for every config file name prettier itself searches', () => {
+  for (const name of ['.prettierrc.ts', '.prettierrc.mts', '.prettierrc.cts', 'prettier.config.mts', 'prettier.config.cts']) {
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'techne-prettier-')));
+    fs.writeFileSync(path.join(dir, 'package.json'), '{}');
+    fs.writeFileSync(path.join(dir, name), 'export default {};\n');
+    formatterStub(dir, 'prettier', path.join(dir, 'calls.log'));
+    const file = path.join(dir, 'src', 'a.ts');
+    const calls = formatCalls(dir, file, name.replace(/\W/g, ''));
+    assert.strictEqual(calls.length, 1, name);
+    assert.ok(calls[0].args.includes(file), name);
+  }
+});
+
+test('stop checks find the formatter config above a nested package.json and use the hoisted binary', () => {
+  for (const config of ['biome.json', '.prettierrc']) {
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'techne-monorepo-')));
+    const tool = config === 'biome.json' ? 'biome' : 'prettier';
+    fs.writeFileSync(path.join(dir, 'package.json'), '{"private":true}');
+    fs.writeFileSync(path.join(dir, config), '{}');
+    formatterStub(dir, tool, path.join(dir, 'calls.log'));
+    const pkg = path.join(dir, 'packages', 'a');
+    fs.mkdirSync(pkg, { recursive: true });
+    fs.writeFileSync(path.join(pkg, 'package.json'), '{"name":"a"}');
+    const file = path.join(pkg, 'src', 'a.ts');
+    const calls = formatCalls(dir, file, tool);
+    assert.strictEqual(calls.length, 1, config);
+    assert.strictEqual(calls[0].tool, tool);
+    assert.strictEqual(fs.realpathSync(calls[0].cwd), dir);
+    assert.ok(calls[0].args.includes(file), config);
+  }
+});
+
+test('stop checks prefer the nested package formatter config over the repo root one', () => {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'techne-nested-')));
+  const log = path.join(dir, 'calls.log');
+  fs.writeFileSync(path.join(dir, 'biome.json'), '{}');
+  formatterStub(dir, 'biome', log);
+  const pkg = path.join(dir, 'packages', 'a');
+  fs.mkdirSync(pkg, { recursive: true });
+  fs.writeFileSync(path.join(pkg, 'package.json'), '{"name":"a","prettier":{}}');
+  formatterStub(pkg, 'prettier', log);
+  const calls = formatCalls(dir, path.join(pkg, 'src', 'a.ts'), 'nested');
+  assert.deepStrictEqual(calls.map((c) => c.tool), ['prettier']);
+  assert.strictEqual(fs.realpathSync(calls[0].cwd), pkg);
+});
+
+test('stop checks run no formatter when no config exists', () => {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'techne-noformat-')));
+  const log = path.join(dir, 'calls.log');
+  fs.writeFileSync(path.join(dir, 'package.json'), '{}');
+  formatterStub(dir, 'biome', log);
+  formatterStub(dir, 'prettier', log);
+  const pkg = path.join(dir, 'packages', 'a');
+  fs.mkdirSync(pkg, { recursive: true });
+  fs.writeFileSync(path.join(pkg, 'package.json'), '{"name":"a"}');
+  assert.deepStrictEqual(formatCalls(dir, path.join(pkg, 'src', 'a.ts'), 'none'), []);
+});
+
+test('stop checks never climb above the payload cwd for a formatter config or binary', () => {
+  for (const [index, suffix] of ['', path.sep, `${path.sep}.${path.sep}`, `${path.sep}src${path.sep}..`].entries()) {
+    const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'techne-bound-')));
+    const log = path.join(parent, 'calls.log');
+    fs.writeFileSync(path.join(parent, 'biome.json'), '{}');
+    formatterStub(parent, 'biome', log);
+    const project = path.join(parent, 'project');
+    const file = path.join(project, 'src', 'a.ts');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(path.join(project, 'package.json'), '{}');
+    fs.writeFileSync(file, 'export const value = 1;\n');
+    const session = `bound-${process.pid}-${index}`;
+    hook('post:edit-tracker', { cwd: `${project}${suffix}`, session_id: session, tool_input: { file_path: 'src/a.ts' } });
+    assert.strictEqual(hook('stop:checks', { cwd: `${project}${suffix}`, session_id: session }).code, 0);
+    assert.strictEqual(fs.existsSync(log), false, `cwd form ${JSON.stringify(suffix)}`);
+  }
+});
+
+test('stop checks run a nested package formatter from the binary hoisted at the repo root', () => {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'techne-hoisted-')));
+  fs.writeFileSync(path.join(dir, 'package.json'), '{"private":true}');
+  formatterStub(dir, 'prettier', path.join(dir, 'calls.log'));
+  const pkg = path.join(dir, 'packages', 'a');
+  fs.mkdirSync(pkg, { recursive: true });
+  fs.writeFileSync(path.join(pkg, 'package.json'), '{"name":"a"}');
+  fs.writeFileSync(path.join(pkg, '.prettierrc'), '{}');
+  const file = path.join(pkg, 'src', 'a.ts');
+  const calls = formatCalls(dir, file, 'hoisted');
+  assert.deepStrictEqual(calls.map((c) => c.tool), ['prettier']);
+  assert.strictEqual(fs.realpathSync(calls[0].cwd), pkg);
+  assert.ok(calls[0].args.includes(file));
+});
