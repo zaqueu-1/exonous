@@ -43,6 +43,7 @@ function mint(kind, cwd, { now = Date.now() } = {}) {
   const tmp = `${file}.${unique()}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify({ sha, exp: now + TTL_MS }), { mode: 0o600, flag: 'wx' });
   fs.renameSync(tmp, file);
+  fs.rmSync(`${file}.lock`, { force: true });
   return { file, sha, exp: now + TTL_MS };
 }
 
@@ -83,7 +84,7 @@ function verify(kind, cwd, expected) {
   return result;
 }
 
-// The rename is the lock: only one consumer can move the file away, the rest see 'none'.
+// An exclusive lock file admits one consumer; rename alone does not serialize processes on Windows.
 function consume(kind, cwd, expected) {
   bindingArgs(kind);
   let file;
@@ -92,17 +93,22 @@ function consume(kind, cwd, expected) {
   } catch {
     return { ok: false, reason: 'none' };
   }
-  const claim = `${file}.${unique()}.claim`;
+  const lock = `${file}.lock`;
   try {
-    fs.renameSync(file, claim);
+    fs.closeSync(fs.openSync(lock, 'wx', 0o600));
   } catch {
     return { ok: false, reason: 'none' };
   }
+  const claim = `${file}.${unique()}.claim`;
   let raw;
   try {
+    fs.renameSync(file, claim);
     raw = fs.readFileSync(claim, 'utf8');
+  } catch {
+    return { ok: false, reason: 'none' };
   } finally {
     fs.rmSync(claim, { force: true });
+    fs.rmSync(lock, { force: true });
   }
   return judge(raw, expectedShas(kind, cwd, expected));
 }
