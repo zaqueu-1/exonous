@@ -12,7 +12,8 @@ const CODE = /\.(c|m)?(j|t)sx?$/;
 const TS = /\.(c|m)?tsx?$/;
 const CONSOLE_EXEMPT = [/\.(test|spec)\.[cm]?[jt]sx?$/, /\.config\.[cm]?[jt]s$/, /[\\/](scripts|__tests__|__mocks__)[\\/]/];
 const BUDGET_MS = 270000;
-const PRETTIER_CONFIGS = ['.prettierrc', '.prettierrc.json', '.prettierrc.yml', '.prettierrc.yaml', '.prettierrc.json5', '.prettierrc.js', '.prettierrc.cjs', '.prettierrc.mjs', '.prettierrc.toml', 'prettier.config.js', 'prettier.config.cjs', 'prettier.config.mjs', 'prettier.config.ts'];
+const PRETTIER_CONFIGS = ['.prettierrc', '.prettierrc.json', '.prettierrc.yml', '.prettierrc.yaml', '.prettierrc.json5', '.prettierrc.js', '.prettierrc.cjs', '.prettierrc.mjs', '.prettierrc.toml', 'prettier.config.js', 'prettier.config.cjs', 'prettier.config.mjs', 'prettier.config.ts', '.prettierrc.ts', '.prettierrc.mts', '.prettierrc.cts', 'prettier.config.mts', 'prettier.config.cts'];
+const BIOME_CONFIGS = ['biome.json', 'biome.jsonc'];
 
 function takeEditedFiles(sessionId) {
   const file = listFile(sessionId);
@@ -41,18 +42,35 @@ function eligible(file, cwd) {
   return isInside(file, cwd);
 }
 
-function nearest(start, stop, names) {
+function closest(start, stop, matches) {
   let dir = start;
   for (;;) {
-    if (names.some((n) => fs.existsSync(path.join(dir, n)))) return dir;
+    if (matches(dir)) return dir;
     if (dir === stop || path.dirname(dir) === dir) return null;
     dir = path.dirname(dir);
   }
 }
 
+function nearest(start, stop, names) {
+  return closest(start, stop, (dir) => names.some((n) => fs.existsSync(path.join(dir, n))));
+}
+
+function binPath(name) {
+  return path.join('node_modules', '.bin', process.platform === 'win32' ? `${name}.cmd` : name);
+}
+
 function localBin(root, name) {
-  const bin = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? `${name}.cmd` : name);
+  const bin = path.join(root, binPath(name));
   return fs.existsSync(bin) ? bin : null;
+}
+
+function hoistedBin(root, stop, name) {
+  const dir = nearest(root, stop, [binPath(name)]);
+  return dir ? path.join(dir, binPath(name)) : null;
+}
+
+function usesBiome(root) {
+  return BIOME_CONFIGS.some((n) => fs.existsSync(path.join(root, n)));
 }
 
 function usesPrettier(root) {
@@ -85,9 +103,10 @@ function groupBy(files, keyOf) {
 }
 
 function format(files, cwd, run, report) {
-  for (const [root, group] of groupBy(files, (f) => nearest(path.dirname(f), cwd, ['package.json']))) {
-    const biome = fs.existsSync(path.join(root, 'biome.json')) || fs.existsSync(path.join(root, 'biome.jsonc'));
-    const tool = biome ? localBin(root, 'biome') : usesPrettier(root) ? localBin(root, 'prettier') : null;
+  const rootOf = (f) => closest(path.dirname(f), cwd, (dir) => usesBiome(dir) || usesPrettier(dir)) || nearest(path.dirname(f), cwd, ['package.json']);
+  for (const [root, group] of groupBy(files, rootOf)) {
+    const biome = usesBiome(root);
+    const tool = biome ? hoistedBin(root, cwd, 'biome') : usesPrettier(root) ? hoistedBin(root, cwd, 'prettier') : null;
     if (!tool) continue;
     const args = biome ? ['format', '--write', ...group] : ['--write', '--log-level', 'warn', ...group];
     const res = run(tool, args, root);
