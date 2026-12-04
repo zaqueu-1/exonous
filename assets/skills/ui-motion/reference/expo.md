@@ -5,7 +5,7 @@ Mobile constraints: no hover (press instead), two runtimes (keep motion on UI th
 ## Hard rules
 
 1. Gate purpose/frequency first.
-2. Reanimated over core `Animated` for gestures.
+2. Reanimated over core `Animated` for gestures — thresholds and release springs must run on the UI thread, which core `Animated` logic cannot.
 3. Table springs/easing — no guesses.
 4. Reduced motion ships with the feature.
 5. Verify on **release build**, slowest supported device — not Expo Go alone.
@@ -58,7 +58,7 @@ Install with `npx expo install <pkg>` for SDK-aligned versions.
 
 ### 5. Spring vs timing
 
-**Finger involved → spring** with Apple-style params:
+**Finger dragging, flinging or releasing → spring** with Apple-style params. Press feedback is a discrete state change, so it takes timing:
 
 | Case | Config |
 | --- | --- |
@@ -90,7 +90,7 @@ Durations: press 100–150ms; toggle 150–200ms; sheets ~300ms spring feel; nav
 
 Press-in feedback 0.97 scale 100–150ms; 44pt targets + `hitSlop`; `pressRetentionOffset`.
 
-Haptics: selection on detents; light impact on snap; medium on heavy commit; notification on success/error — same frame as visual, once per action, never sole feedback. From worklet: `scheduleOnRN(Haptics.selectionAsync)`.
+Haptics: selection on detents; light impact on snap; medium on heavy commit; notification on success/error — same frame as visual, one per semantic event (a step, a snap, a final action), never sole feedback. Enums are namespaced: `Haptics.ImpactFeedbackStyle.Light|Medium`, `Haptics.NotificationFeedbackType.Success|Error`. From worklet: `scheduleOnRN(Haptics.selectionAsync)`.
 
 ```jsx
 import { useReducedMotion, ReduceMotion, withSpring } from 'react-native-reanimated';
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
 
 ### Draggable sheet (custom — prefer formSheet when route-level)
 
-Capture start offset; rubber-band upward; project velocity for dismiss; pass velocity into spring; backdrop opacity from same `translateY`.
+On gesture start call `cancelAnimation(sharedValue)` before capturing the start offset, so grabbing a spring mid-flight does not jump. Rubber-band upward; project velocity for dismiss; pass velocity into spring; backdrop opacity from same `translateY`.
 
 ### Swipe-to-delete row
 
@@ -213,7 +213,7 @@ Android: max three detents; grabber iOS-only; formSheet content must have intrin
 
 ### Toast
 
-Module-scope `FadeInDown` / `FadeOutDown` ~300ms / 250ms; exit same axis as enter; respect safe area insets.
+Module-scope `FadeInDown` / `FadeOutDown` ~300ms / 250ms; exit same axis as enter; respect safe area insets. The 300ms cap holds on native; Sonner's 400ms toast timing is a web-only exception.
 
 ### Threshold haptic
 

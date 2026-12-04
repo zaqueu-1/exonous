@@ -10,7 +10,7 @@ Make the call; one line of reasoning; ship code. Worst failure: animating what s
 
 1. Run steps 1–2 before tools or curves.
 2. Use table values — no invented beziers.
-3. Extend existing `--ease-*` / duration tokens; do not fork a parallel scale.
+3. Tokens first: curves and durations come from the codebase's existing `--ease-*` / duration tokens, else the table here. Never fork a parallel scale.
 4. Ship reduced-motion and hover gating with the change.
 5. Cheapest tool: CSS fade beats installing Motion.
 
@@ -36,6 +36,7 @@ Same frequency and purpose tables as `SKILL.md`. Keyboard-initiated → stop wit
 - No `scale(0)` entrances.
 - Trigger-anchored surfaces: `transform-origin: var(--transform-origin)`.
 - `translateY(100%)` = one element height — prefer over px.
+- CSS transitions and animations on `transform` and `opacity` can run on the compositor; JS-driven frames run on the main thread. When motion drops frames, follow `reference/performance.md`.
 - Before changing Motion `x`/`y`/`scale` to a full `transform` string, identify the installed version, feature, and browser; profile under representative load. Separate library-managed layout transitions from per-frame layout updates. Neither notation guarantees a compositor or GPU path.
 
 ### 5. Easing, duration, springs
@@ -199,15 +200,15 @@ Measure height in JS — do not animate to `auto` blindly.
   animation: rise 300ms var(--ease-out) forwards;
 }
 .row:nth-child(2) { animation-delay: 50ms; }
-.row:nth-child(3) { animation-delay: 100ms; }
-.row:nth-child(4) { animation-delay: 150ms; }
+.row:nth-child(3) { animation-delay: 90ms; }
+.row:nth-child(4) { animation-delay: 120ms; }
 
 @keyframes rise {
   to { opacity: 1; transform: translateY(0); }
 }
 ```
 
-30–80ms between items; never block interaction.
+30–80ms between items, gaps shrinking down the list; never block interaction. One entrance per container, non-uniform delays: see `reference/choreograph.md`.
 
 ### Hold to confirm
 
@@ -262,7 +263,7 @@ if (Math.abs(deltaY) >= DISMISS_PX || speed > 0.11) close();
 node.style.transform = `translateY(${deltaY}px)`;
 ```
 
-Pointer capture; ignore second touch while dragging; rubber-band past edges; spring settle `{ type: "spring", duration: 0.5, bounce: 0.2 }`.
+Full gesture rules: `reference/gestures.md`. Pointer capture; ignore second touch while dragging; rubber-band past edges; spring settle `{ type: "spring", duration: 0.5, bounce: 0.2 }`.
 
 ### Crossfade seam blur
 

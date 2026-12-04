@@ -52,6 +52,8 @@ animate(panel, { y: 0 }, { type: 'spring', bounce: 0, duration: 0.4 });
 animate(card, { y: landingY }, { type: 'spring', bounce: 0.2, duration: 0.4 });
 ```
 
+Web mapping: Motion's duration-based spring uses `bounce` (`bounce: 0` ≈ damping 1.0, our default). Its `damping` option is a physics coefficient tied to mass and stiffness, not this damping ratio, so do not paste ratios into it.
+
 ## Velocity and projection
 
 At release, seed the spring with **pointer velocity** (APIs may want absolute px/s or normalized `(target − current)`).
@@ -68,11 +70,12 @@ const rest = current + projectedOffset(releaseVelocity);
 const snap = nearestSnap(rest);
 ```
 
+Settle at the snap point nearest the projected rest, not by a reverse-or-commit rule.
+
 ## Spatial consistency and hints
 
 - Dismiss along the **same vector** as presentation.
 - Set **transform-origin** at the trigger for menus, popovers, sheets.
-- **Mirror easing** on paired enter/exit (inverse cubic-bezier control points).
 - Mid-gesture frames should **telegraph outcome** — motion points where the gesture is heading.
 
 ## Rubber-band edges
@@ -98,6 +101,7 @@ function softClamp(overshoot, extent, stiffness = 0.55) {
 ## Frame quality
 
 - Prefer **transform** and **opacity**; sync to display via `requestAnimationFrame`.
+- `will-change` only after a measured shift or dropped frames (see ui-motion `reference/performance.md`).
 - Limit per-frame positional jumps; optional subtle stretch/blur on very fast moves.
 
 ## Materials and depth

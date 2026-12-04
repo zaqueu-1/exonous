@@ -4,7 +4,7 @@ Build **genuinely different** implementations of one UI piece behind fixed harne
 
 ## Posture
 
-Divergence is the product — three accent tweaks teach nothing. Each variant must be shippable-quality motion: ease-out entrances, sub-300ms UI, correct origins, transform/opacity, reduced motion. Sloppy variants waste the picker.
+Divergence is the product — three accent tweaks teach nothing. Each variant must be shippable-quality motion: ease-out entrances, UI motion under 300ms (modal, drawer, sheet and toast excepted), correct origins, transform/opacity preferred (`clip-path` and measured-height accordions excepted), reduced motion. Sloppy variants waste the picker.
 
 ## Hard rules
 
@@ -46,7 +46,7 @@ Share URL/path and keyboard hints.
 
 ### 6 — Promote
 
-Integrate winner into production conventions; delete prototype dir unless `keep … leave the picker`.
+Integrate winner into production conventions; delete prototype dir unless `keep … leave the picker`. Done when the winner renders and responds in its production location on project tokens, project checks pass, and nothing imports from the removed prototype surface.
 
 ### Invocation
 
@@ -114,7 +114,6 @@ Framework: keep class names and structure.
   height: 28px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
-  will-change: transform;
 }
 
 .variant-rail[data-ready] .variant-rail-thumb {
@@ -139,10 +138,14 @@ Framework: keep class names and structure.
   color: rgba(255, 255, 255, 0.55);
   font: inherit;
   cursor: pointer;
-  transition: color 150ms ease-out;
+  transition:
+    color 150ms ease-out,
+    transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-.variant-rail-btn:hover { color: rgba(255, 255, 255, 0.85); }
+@media (hover: hover) and (pointer: fine) {
+  .variant-rail-btn:hover { color: rgba(255, 255, 255, 0.85); }
+}
 .variant-rail-btn:active { transform: scale(0.97); }
 .variant-rail-btn:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.4);
@@ -230,8 +233,8 @@ document.addEventListener('keydown', (ev) => {
   else if (ev.key === 'r' || ev.key === 'R') renderVariant(idx);
 });
 
-const fromUrl = parseInt(new URLSearchParams(location.search).get('v'), 10) || 1;
-selectVariant(fromUrl - 1);
+const fromUrl = parseInt(new URLSearchParams(location.search).get('v'), 10);
+selectVariant(fromUrl >= 1 && fromUrl <= renderers.length ? fromUrl - 1 : 0);
 requestAnimationFrame(() => requestAnimationFrame(() => rail.setAttribute('data-ready', '')));
 ```
 

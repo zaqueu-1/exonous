@@ -58,10 +58,11 @@ Pick stronger curves from [easing.dev](https://easing.dev/) or [easings.co](http
 | Press feedback | 100–160 |
 | Tooltip / small popover | 125–200 |
 | Dropdown / select | 150–250 |
-| Modal / drawer | 200–500 |
+| Modal / drawer / sheet | 200–500 |
+| Toast (Sonner-style) | 400, plain `ease` |
 | Marketing | longer OK |
 
-**UI motion stays under 300ms** unless justified. Faster spinners and snappier selects change perceived speed without changing load time.
+**UI motion stays under 300ms.** Modals, drawers, sheets and toasts are the documented exceptions (a toast's plain `ease` is the one place that curve is allowed on enter); marketing may run longer. Faster spinners and snappier selects change perceived speed without changing load time.
 
 ### When not to animate
 
@@ -73,7 +74,8 @@ High-frequency paths, keyboard actions, and data users must read should stay sti
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  .surface { animation: fade 0.2s ease; }
+  .surface { animation-name: fade; animation-duration: 0.2s; animation-timing-function: ease; }
+  @keyframes fade { from { opacity: 0; } }
 }
 ```
 
@@ -110,5 +112,9 @@ When critiquing motion in code, use a **Before | After | Why** markdown table �
 | Sonner toasts — setup, API, fixes | [reference/toasts.md](reference/toasts.md) |
 | Pick a library for a UI task | [reference/ui-libraries.md](reference/ui-libraries.md) |
 | Multi-variant prototype + picker harness | [reference/prototype.md](reference/prototype.md) |
+| Several elements moving together (stagger, view swaps, exits) | [reference/choreograph.md](reference/choreograph.md) |
+| Drag, swipe, sheets, hold gestures | [reference/gestures.md](reference/gestures.md) |
+| Animation drops frames, `will-change`, which property | [reference/performance.md](reference/performance.md) |
+| Remove animation the UI does not need | [reference/remove.md](reference/remove.md) |
 
 **Related skills:** `ui-design` (direction and engine workflow), `ui-patterns` (charts, forms, nav — after direction is set), `native-ui` (platform-native craft), agents `exo-designer`, `exo-frontend`, `exo-mobile`.

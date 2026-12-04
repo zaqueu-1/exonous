@@ -16,10 +16,11 @@ Explicit invocation only. Map **task → one recommendation** from the curated l
 | Task | Library |
 | --- | --- |
 | Accessible unstyled primitives (dialog, popover, menu, select…) | [base-ui](https://base-ui.com) |
+| Drawers / bottom sheets | [Base UI Drawer](https://base-ui.com/react/components/drawer) |
 | Command palette (⌘K) | [cmdk](https://cmdk.paco.me) |
 | Toasts | [Sonner](https://sonner.emilkowal.ski) — see [toasts.md](toasts.md) |
 | OTP / verification input | [input-otp](https://input-otp.rodz.dev) |
-| Debug/control GUI | [Leva](https://github.com/pmndrs/leva) — [dialkit](https://joshpuckett.me/dialkit) alternate |
+| Debug/control GUI | [Leva](https://github.com/pmndrs/leva) |
 
 ### Motion & visuals
 

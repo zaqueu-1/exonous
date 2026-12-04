@@ -21,7 +21,7 @@ Senior design engineer mindset: drawers and sheets shipped to real devices. Two 
 
 | Symptom | Fix |
 | --- | --- |
-| Hover stuck after tap | Gate `:hover` behind `(hover: hover) and (pointer: fine)` |
+| Hover stuck after tap | Gate `:hover` behind `(hover: hover) and (pointer: fine)` — `pointer: fine` also screens out touchscreens that report hover with a coarse pointer (some Android devices) |
 | Gray/blue tap flash | `-webkit-tap-highlight-color: transparent` on `html` |
 | Wrong full-height layout | `100dvh` shell; `100svh` hero |
 | Focus zooms page | `font-size: 16px` on inputs |
@@ -161,7 +161,7 @@ Values describe what the **browser** may still pan. Native `scroll-snap` horizon
 <meta name="color-scheme" content="light dark" />
 ```
 
-Match the **top pixel** of the page (header background). PWAs: align manifest `theme_color` / `background_color` and Apple status bar meta when standalone.
+Match the **top pixel** of the page (header background). PWAs: set manifest `theme_color` / `background_color` to those same colours, and pick `apple-mobile-web-app-status-bar-style` (`default`, `black` or `black-translucent`) to suit them when standalone.
 
 ### Hardware verification
 
@@ -188,6 +188,9 @@ input, textarea, select { font-size: 16px; }
 
 button, a, [role="button"] {
   touch-action: manipulation;
+}
+
+button, [role="button"] {
   user-select: none;
   -webkit-user-select: none;
 }

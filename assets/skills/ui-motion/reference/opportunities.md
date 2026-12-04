@@ -32,7 +32,7 @@ Must name: feedback, spatial consistency, state indication, preventing jarring c
 
 ### 3. Speed budget
 
-Must fit standard durations (UI &lt;300ms) — see `SKILL.md` table. Showy slow motion fails.
+Must fit standard durations (UI &lt;300ms; modals, drawers, sheets and toasts are the exceptions) — see `SKILL.md` table. Showy slow motion fails. Prefer `transform` and `opacity`; `clip-path` (hold-to-confirm) and measured height (accordions) are the documented exceptions.
 
 ### 4. Function
 
@@ -46,7 +46,7 @@ No decorative motion on data users read or act on.
 
 **Missing spatial story** — floating panels from center not trigger; dismiss path ≠ enter path.
 
-**Group entrances** — grid pops all-at-once on occasional pages → 30–80ms stagger.
+**Group entrances** — grid pops all-at-once on occasional pages → 30–80ms stagger; plan the group with `reference/choreograph.md`.
 
 **Gesture seams** — drags without spring/velocity dismiss (~0.11 px/ms) or rubber-band at edges.
 
@@ -72,7 +72,7 @@ Suggested motion cell: exact property, bezier, ms. Include reduced-motion note a
 
 ### Part 2 — Rejected (required)
 
-2–5 considered spots killed by a named gate question, e.g. command palette — keyboard, 100+/day.
+Up to 5 considered spots killed (say so if none) by a named gate question, e.g. command palette — keyboard, 100+/day.
 
 ### Part 3 — Verdict
 

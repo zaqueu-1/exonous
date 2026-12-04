@@ -12,18 +12,18 @@ Specialized motion review only. Default **flag**; approval is earned.
 
 1. **Justified motion** — purpose from allowed set; not "looks cool" on frequent UI.
 2. **Frequency fit** — 100+/day and keyboard → no animation; tiers per `SKILL.md`.
-3. **Responsive easing** — enter/exit ease-out or strong custom; **no ease-in** on UI.
-4. **Sub-300ms UI** — unless justified (drawer/marketing tiers).
+3. **Responsive easing** — enter/exit ease-out or strong custom; **no ease-in** on UI. Exception: a Sonner-style toast enters with plain `ease` at 400ms.
+4. **Sub-300ms UI** — modals, drawers, sheets and toasts may run longer; marketing tiers likewise. Anything else needs a stated reason.
 5. **Origin & physicality** — trigger-anchored origin; no `scale(0)`; modals centered OK.
 6. **Interruptibility** — transitions/springs for rapid/gesture UI; not keyframes that restart.
-7. **Measured performance** — prefer transform/opacity; distinguish per-frame layout updates from library-managed layout transitions. Record installed library version, feature, and browser; profile under load before recommending full `transform` over `x`/`y`/`scale`. Neither syntax guarantees GPU acceleration.
+7. **Measured performance** — prefer transform/opacity (`clip-path` for hold-to-confirm and measured height for accordions are accepted); distinguish per-frame layout updates from library-managed layout transitions. Record installed library version, feature, and browser; profile under load before recommending full `transform` over `x`/`y`/`scale`. Neither syntax guarantees GPU acceleration.
 8. **Accessibility** — reduced motion (gentler, not zero); hover behind `(hover: hover) and (pointer: fine)`.
 9. **Asymmetric timing** — slow deliberate user phase, fast system response.
 10. **Cohesion** — motion matches product personality; blur(2px) seam optional on bad crossfades.
 
 ### Escalate immediately
 
-`transition: all`; `scale(0)`; ease-in on UI; animation on keyboard/high-frequency; UI &gt;300ms unjustified; center origin on anchored popover; keyframes on toasts/toggles; unmeasured per-frame layout updates; parent CSS var driving child transform; missing reduced-motion or hover gate; symmetric press/release on hold flows; redundant container/child entrances; sequencing that blocks input; cancellation that strands content, focus, or final state.
+`transition: all`; `scale(0)`; ease-in on UI; animation on keyboard/high-frequency; UI &gt;300ms outside the modal/drawer/sheet/toast exceptions; center origin on anchored popover; keyframes on toasts/toggles; unmeasured per-frame layout updates; parent CSS var driving child transform; missing reduced-motion or hover gate; symmetric press/release on hold flows; redundant container/child entrances; sequencing that blocks input; cancellation that strands content, focus, or final state.
 
 ### Fix preference order
 
@@ -90,21 +90,21 @@ Personality match; consolidate duplicate beziers; decorative stagger 30–80ms w
 
 ### 8. Missed opportunities
 
-Teleport states, missing trigger spatial story, rare delight flat — handful only, evidence-based.
+Teleport states, missing trigger spatial story, rare delight flat — at most 4, evidence-based; "none" is a valid result.
 
 ---
 
 ## Part C — Improve workflow (audit → plans)
 
-Read-only on product source. Output lives under `plans/` or `animation-plans/`.
+Read-only on product source: the auditor never edits it. Only the plan directory (`plans/` or `animation-plans/`, with its README status table) is written. `execute <plan>` is the one exception: it hands the plan to a subagent in an isolated worktree, and the auditor still touches no source itself.
 
 ### Phase 1 — Recon
 
-Stack, motion libs, token locations, personality, frequency map. Grep: `transition`, `@keyframes`, `motion.`, `ease-in`, `transition: all`, `scale(0)`, `prefers-reduced-motion`, `transform-origin`.
+Stack, motion libs, token locations, personality, frequency map. Grep: `transition`, `@keyframes`, `motion.`, `ease-in`, `transition: all`, `scale(0)`, `prefers-reduced-motion`, `transform-origin`. Done when stack, motion locations, tokens, personality and a frequency tier per animated surface are recorded.
 
 ### Phase 2 — Audit
 
-Run Part B categories. Large repos: parallel read-only passes per category with recon facts embedded. Effort levels:
+Run Part B categories. Done when every category returned findings or was cleared. Large repos: parallel read-only passes per category with recon facts embedded. Effort levels:
 
 | Mode | Scope | Findings |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ Confirm every finding at `file:line`. Drop by-design (modal center origin, marke
 
 | # | Impact | Theme | Where | Issue | Remedy (one line) |
 
-Impact: **HIGH** breaks feel; **MEDIUM** users notice; **LOW** polish. List 2–4 additive opportunity rows apart from fixes. **Wait for user** to pick plan targets unless batch mode → top 3–5 by leverage.
+Impact: **HIGH** breaks feel; **MEDIUM** users notice; **LOW** polish. List 2–4 additive opportunity rows apart from fixes. **Wait for user** to pick plan targets unless batch mode → top 3–5 by leverage. Done when every kept finding is confirmed at a `file:line`.
 
 ### Phase 4 — Plans
 
@@ -130,13 +130,13 @@ One markdown plan per selected finding in `plans/NNN-slug.md`. Plans must be exe
 - Verification + feel-check (slow motion, frame step, real device for gestures)
 - Stamp `git rev-parse --short HEAD` when writing
 
-Update `plans/README.md` with order, dependencies, status.
+Update `plans/README.md` with order, dependencies, status. Done when each selected finding has a plan an executor can follow without asking.
 
 ### Invocation variants
 
 | Call | Behavior |
 | --- | --- |
-| default | Full recon → audit → vet → wait → plans |
+| request with no variant | Full recon → audit → vet → wait → plans |
 | quick / deep | Adjust coverage |
 | category focus | Single category audit |
 | plan &lt;description&gt; | Skip audit; one plan after minimal recon |
