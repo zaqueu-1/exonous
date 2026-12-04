@@ -4,7 +4,7 @@ Guide for [Sonner](https://sonner.emilkowal.ski): mount once, call `toast()` fro
 
 ## Setup
 
-1. **Single `<Toaster />`** near app root (Next.js `layout.tsx` works in RSC). Never per-page or conditional — duplicates every toast.
+1. **Single `<Toaster />`** near app root (Next.js `layout.tsx` works in RSC). Never per-page or conditional — a second Toaster without its own `id` duplicates every untargeted toast.
 2. **`toast()` from client** — handlers, effects, callbacks. Server actions: return data; call `toast()` where the client handles the response.
 
 ```jsx
@@ -41,13 +41,13 @@ const handleUpload = async () => {
 
 - `{ duration: Infinity }` keeps open
 - `toast.dismiss(id)` or `toast.dismiss()` for all
-- `useSonner()` → `{ toasts }` in React; `toast.getActiveToasts()` outside
+- `useSonner()` → `{ toasts }` in React; `toast.getToasts()` outside (current toasts); `toast.getHistory()` also lists dismissed ones
 
 **Rich title/description** — function returning JSX: `toast(() => <a href="/item">Open</a>)`
 
-**Multiple toasters** — unique `id` on each `<Toaster />`; target with `toast('…', { toasterId: 'sidebar' })`. Omitting `toasterId` broadcasts to all.
+**Multiple toasters** — unique `id` on each `<Toaster />`; target with `toast('…', { toasterId: 'sidebar' })`. A Toaster with an `id` renders only toasts aimed at it; one without an `id` renders only toasts with no `toasterId`.
 
-**Close hooks** — `onDismiss` (button/swipe); `onAutoClose` (timeout). No combined callback.
+**Close hooks** — `onDismiss` (button, swipe or `toast.dismiss()`); `onAutoClose` (timeout). No combined callback.
 
 ## Styling ladder (climb only as needed)
 
@@ -69,14 +69,14 @@ const handleUpload = async () => {
 | Classes ignored | Defaults win — `!important`, `unstyled`, or custom. |
 | Unstyled (Astro, view transitions) | `import 'sonner/dist/styles.css'` in layout. |
 | Shadow DOM | Copy `[data-sonner-toaster]` style tag into shadow root. |
-| Behind modal / clipped | Stacking context (`transform`, `filter`, `overflow`) or z-index — mount Toaster at document root outside dialogs. |
+| Behind modal / clipped | Clipped by `overflow` on an ancestor, or trapped by a stacking context (`transform`, `filter`) or z-index — mount Toaster at document root outside dialogs. |
 | Dark mode wrong | Set system or resolved theme prop. |
 | Gray success/error | Enable `richColors`. |
-| Won't close | `duration: Infinity`, `dismissible: false`, or unsettled `toast.promise`. |
+| Won't close | `duration: Infinity` or unsettled `toast.promise`. |
 | promise stuck loading | Must pass settling Promise; success/error configs valid. |
 | Swipe wrong axis | Set `swipeDirections` on Toaster; defaults follow `position`. |
-| Every toaster shows toast | Use `toasterId` pairing. |
-| Mobile edge tight | `offset` (default 32px desktop), `mobileOffset` (16px &lt;600px) — number, string, or per-side object. |
+| Toast on the wrong toaster | Pair `toasterId` with the Toaster `id`; an untargeted toast shows only on Toasters without an `id`. |
+| Mobile edge tight | `offset` (default 24px desktop), `mobileOffset` (16px &lt;600px) — number, string, or per-side object. |
 
 ---
 
@@ -91,13 +91,14 @@ const handleUpload = async () => {
 | `expand` | `boolean` | `false` | Expanded stack default (else expand on hover). |
 | `visibleToasts` | `number` | `3` | Visible count. |
 | `id` | `string` | – | Matched by `toast({ toasterId })`. |
+| `containerAriaLabel` | `string` | `'Notifications'` | Region label. |
 | `position` | `string` | `'bottom-right'` | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`. |
 | `closeButton` | `boolean` | `false` | Close on all toasts. |
-| `offset` | `string \| number \| object` | `'32px'` | Edge inset; object per side e.g. `{ bottom: '24px', right: '16px' }`. |
+| `offset` | `string \| number \| object` | `'24px'` | Edge inset; object per side e.g. `{ bottom: '24px', right: '16px' }`. |
 | `mobileOffset` | `string \| number \| object` | `'16px'` | Inset when width &lt; 600px. |
 | `swipeDirections` | `array` | from position | Allowed dismiss swipe directions. |
-| `dir` | `string` | `'ltr'` | Text direction. |
-| `hotkey` | `string` | `⌥/alt + T` | Focus toaster region. |
+| `dir` | `'ltr' \| 'rtl' \| 'auto'` | document direction | Text direction. |
+| `hotkey` | `string[]` | `['altKey', 'KeyT']` | Focus toaster region. |
 | `invert` | `boolean` | `false` | Invert light/dark toast surface. |
 | `toastOptions` | `object` | – | Defaults for every `toast()` option below. |
 | `gap` | `number` | `14` | Gap when expanded. |
@@ -120,15 +121,14 @@ Message: string, JSX, or function → JSX. Returns toast id.
 | `cancel` | `ReactNode \| { label, onClick }` | – | Secondary; closes on click. |
 | `actionButtonStyle` | `object` | `{}` | Action button inline styles. |
 | `cancelButtonStyle` | `object` | `{}` | Cancel button inline styles. |
-| `id` | `string` | – | Re-call with same id updates in place. |
+| `id` | `string \| number` | – | Re-call with same id updates in place. |
 | `testId` | `string` | – | `data-testid`. |
 | `toasterId` | `string` | – | Target toaster `id`. |
 | `style` | `object` | – | Inline toast styles. |
 | `classNames` | `object` | – | `{ toast, title, description, actionButton, cancelButton, closeButton }` — needs `!important` unless `unstyled`. |
 | `unstyled` | `boolean` | `false` | Strip default styles. |
-| `onDismiss` | `(toast) => void` | – | Close button or swipe. |
+| `onDismiss` | `(toast) => void` | – | Close button, swipe or `toast.dismiss()`. |
 | `onAutoClose` | `(toast) => void` | – | Timeout close. |
-| `containerAriaLabel` | `string` | `'Notifications'` | Region label. |
 
 ### Functions
 
@@ -140,5 +140,6 @@ Message: string, JSX, or function → JSX. Returns toast id.
 | `toast.promise(promise, { loading, success, error })` | Async lifecycle. |
 | `toast.custom((t) => jsx, opts?)` | Headless content. |
 | `toast.dismiss(id?)` | One or all. |
-| `toast.getActiveToasts()` | Snapshot outside React. |
+| `toast.getToasts()` | Current toasts, outside React. |
+| `toast.getHistory()` | Every toast shown, dismissed included. |
 | `useSonner()` | `{ toasts }` hook. |

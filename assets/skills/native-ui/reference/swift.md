@@ -1,6 +1,6 @@
 # Swift & SwiftUI — idiomatic modern Swift
 
-Baseline: **Swift 6.3** toolchain unless the project pins older. Concurrency rules below assume **Swift 6.2+** (Approachable Concurrency, main-actor-by-default for apps). Rows marked **future** need 6.4+ — verify before shipping.
+Run `swift --version` first and write for the toolchain the project pins. Concurrency rules below assume **Swift 6.2+** (Approachable Concurrency, main-actor-by-default for apps). Rows marked **future** need a newer toolchain — verify before shipping.
 
 **Default ladder** — descend only with a stated reason:
 
@@ -19,10 +19,10 @@ Baseline: **Swift 6.3** toolchain unless the project pins older. Concurrency rul
 
 - **`struct` / `enum` default**; `class` for identity, shared mutation, inheritance, or resource lifetime.
 - **`let` until mutation is required.**
-- Struct holding a **mutable class** breaks value semantics — immutable wrapper, COW, or hide mutation.
+- Struct holding a **mutable class** breaks value semantics — make the class immutable or use private COW storage. Forwarding computed properties do not help: a setter still mutates the shared instance.
 - **COW pattern**: final class storage + `isKnownUniquelyReferenced` before in-place mutation (arrays/strings pattern).
 - **Enums** replace boolean + optional piles — illegal states unrepresentable; transitions atomic.
-- **`~Copyable`** for unique resources; finish with `consuming` methods; explicit `borrowing` / `consuming` / `inout`.
+- **`~Copyable`** for unique resources; finish with `consuming` methods; explicit `borrowing` / `consuming` / `inout`. A `~Copyable` parameter has no default ownership, so it must declare `borrowing` or `consuming`.
 
 ```swift
 struct SurfaceFinish {
@@ -61,7 +61,7 @@ struct SurfaceFinish {
 
 **Build settings:** Enable **Approachable Concurrency**. App/UI targets: **Default Actor Isolation = MainActor** (`swiftSettings: [.defaultIsolation(MainActor.self)]` in packages). **Libraries** stay `nonisolated` by default — clients choose isolation.
 
-**Critical:** `async` **does not** change executor — it runs on the caller's actor until suspended.
+**Critical:** `async` **does not** change executor — it runs on the caller's actor until suspended. For `nonisolated async` functions that holds only with `NonisolatedNonsendingByDefault` (Approachable Concurrency, Swift 6.2+); without it they hop to the global executor.
 
 - **`@concurrent`** → concurrent pool (your heavy CPU).
 - **`nonisolated`** → caller's context (library default).
@@ -119,6 +119,7 @@ Prefer scoped work:
 | `async let` | Fixed small fan-out |
 | `withTaskGroup` | Dynamic count, bounded |
 | `withDiscardingTaskGroup` | Children return `Void` |
+| `withThrowingDiscardingTaskGroup` | Same, but the first thrown error cancels the siblings |
 | `Task { }` | Lifetime tied to UI event / delegate |
 | `Task.detached` | Almost never |
 
@@ -164,7 +165,7 @@ Flow: **concrete types → shared protocol → generic algorithms**.
 
 - Swift-only modules: no type prefixes; avoid stealing generic names from Apple frameworks.
 - Drop `get` prefix on properties and async fetchers.
-- Access control documents intent at module edges.
+- Access control documents intent at module edges: `private` covers the enclosing declaration plus same-file extensions; `fileprivate` covers the whole file.
 - Illegal states unrepresentable: private setters, enums, typed IDs.
 - Property wrappers express policy; result builders for DSLs; macros for repetitive derivable code (see below).
 
@@ -225,7 +226,7 @@ func decodeFailsCleanly() throws {
 
 ## Macros
 
-Use when the compiler could derive boilerplate — type-check arguments pre-expansion; test with `assertMacroExpansion`; emit diagnostics when misapplied.
+Use when the compiler could derive boilerplate — type-check arguments pre-expansion; test with `assertMacroExpansion`; emit diagnostics when misapplied. Attached roles: member, peer, accessor, member-attribute, extension, preamble, body (the old conformance role was folded into extension); `@Observable` combines member, member-attribute and extension.
 
 ---
 
