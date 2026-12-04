@@ -111,6 +111,17 @@ test('concurrent consumers: exactly one wins the token', async () => {
   assert.strictEqual(results.filter((r) => r.ok).length, 1);
 });
 
+test('a held claim lock turns other consumers away and a new mint clears a stale one', () => {
+  const dir = repo();
+  const { file } = token.mint('commit', dir);
+  fs.writeFileSync(`${file}.lock`, '');
+  assert.deepStrictEqual(token.consume('commit', dir), { ok: false, reason: 'none' });
+  assert.ok(fs.existsSync(file));
+  token.mint('commit', dir);
+  assert.deepStrictEqual(token.consume('commit', dir), { ok: true });
+  assert.ok(!fs.existsSync(`${file}.lock`));
+});
+
 test('minting refuses when the exonous dir belongs to another uid (no root-owned token files)', { skip: process.platform === 'win32' ? 'no uids' : false }, () => {
   const dir = repo();
   token.mint('commit', dir);
