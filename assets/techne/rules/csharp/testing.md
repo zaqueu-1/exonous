@@ -10,7 +10,7 @@ paths:
 
 ## Stack
 
-xUnit, FluentAssertions, Moq/NSubstitute, Testcontainers when needed.
+xUnit, AwesomeAssertions (Apache-licensed fork of FluentAssertions, which is commercial from v8), Moq/NSubstitute, Testcontainers when needed.
 
 ## Layout
 

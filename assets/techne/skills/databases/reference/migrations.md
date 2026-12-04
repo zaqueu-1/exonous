@@ -11,16 +11,20 @@
 ## PostgreSQL DDL
 
 ```sql
+SET lock_timeout = '3s'; -- bound the wait for the table lock
+
 -- Safe add
 ALTER TABLE users ADD COLUMN avatar_url TEXT;
-ALTER TABLE users ADD COLUMN active BOOLEAN NOT NULL DEFAULT true; -- PG11+ fast default
+ALTER TABLE users ADD COLUMN active BOOLEAN NOT NULL DEFAULT true; -- PG11+: constant default, no rewrite
 
--- Unsafe on big tables
--- ALTER TABLE users ADD COLUMN role TEXT NOT NULL; -- full rewrite + lock
+-- Fails on a populated table
+-- ALTER TABLE users ADD COLUMN role TEXT NOT NULL; -- error 23502, nothing is backfilled
 
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_users_email ON users (email);
 -- CONCURRENTLY cannot run inside a single transaction block
 ```
+
+Every `ADD COLUMN` takes `ACCESS EXCLUSIVE` until its transaction ends: keep that transaction short. A volatile default (e.g. `clock_timestamp()`) still rewrites the table; only constant defaults are metadata-only. `NOT NULL` with no default succeeds only on an empty table.
 
 Rename via expand–contract: add `display_name`, backfill, deploy dual-write, switch reads, drop `username` later.
 
@@ -48,10 +52,19 @@ Drop columns only after application code no longer references them (Django: `Sep
 ## Expand–contract timeline
 
 ```
-EXPAND: add nullable column → deploy writers to old+new → backfill
-MIGRATE: deploy readers on new, writers still dual
-CONTRACT: deploy new-only → drop old column in later migration
+EXPAND:   add nullable column → deploy app writing old+new → drain old-only writers → backfill
+MIGRATE:  verify zero mismatches → switch reads to new; keep dual writes through the rollback window
+CONTRACT: deploy new-only → move constraints/indexes → drop old column in a later migration
 ```
+
+Backfill in committed key ranges, copying inside the statement (never write back a value an app process read earlier):
+
+```sql
+UPDATE users SET display_name = username
+WHERE id > :a AND id <= :b AND display_name IS DISTINCT FROM username;
+```
+
+Drop the old column only after non-app readers (reports, ETL) are drained too.
 
 ## Tooling
 
@@ -86,9 +99,10 @@ Django data migration: `RunPython` with batched `bulk_update`, not one giant loo
 
 | Bad | Fix |
 |-----|-----|
-| NOT NULL column without default on populated table | nullable → backfill → set NOT NULL |
+| NOT NULL column without default on populated table (fails) | nullable → backfill → set NOT NULL |
 | inline index create on huge live table | concurrent index migration |
 | DDL + mass UPDATE together | split migrations |
 | drop column before deploy removes usage | code first, DDL later |
+| switch reads before checking parity | require zero old/new mismatches first |
 
 Prisma: checksums block edited migration folders—add a new migration instead (`P3006`).

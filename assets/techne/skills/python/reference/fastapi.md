@@ -101,6 +101,21 @@ async def client(db_session):
         yield ac
 ```
 
+`ASGITransport` does not run lifespan events. If the app opens pools or caches at startup, wrap it in `asgi_lifespan.LifespanManager`:
+
+```python
+from asgi_lifespan import LifespanManager
+
+@pytest_asyncio.fixture
+async def client(db_session):
+    app = create_app()
+    async with LifespanManager(app) as manager:
+        async with AsyncClient(
+            transport=ASGITransport(app=manager.app), base_url="http://test"
+        ) as ac:
+            yield ac
+```
+
 Override DB and auth dependencies; use in-memory SQLite (`aiosqlite`) or test container per project policy.
 
 ## Lifespan vs migrations

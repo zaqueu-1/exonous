@@ -60,6 +60,10 @@ git diff --name-only
 
 Per changed file: unintended edits, missing error handling, new edge cases without tests.
 
+### 7 — Target acceptance (only when the request involves a deployed environment)
+
+Report it apart from the local phases. Local PASS, a review, a merge or a release never imply the target works. Give the environment and installed version if known, the evidence, and the next check you may run or the access you still need. Mark it `VERIFIED`, `FAILED`, `NOT PERFORMED` or `NOT APPLICABLE`. Never touch production without explicit authorization.
+
 ## Report template
 
 ```
@@ -71,9 +75,11 @@ Lint:      [PASS/FAIL] (N issues)
 Tests:     [PASS/FAIL] (passed/total, Z% cov)
 Security:  [PASS/FAIL] (N findings)
 Diff:      [N files]
+Target:    [VERIFIED/FAILED/NOT PERFORMED/NOT APPLICABLE] (env, evidence)
 
 Overall:   [READY | NOT READY] for PR
 
+Next permitted step: [...]
 Fix next:
 1. ...
 ```
