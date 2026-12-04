@@ -47,13 +47,13 @@ Manual `<skill-dir>/scripts/ui-design detect` honors project ignores unless `--n
 | Action | Effect |
 |--------|--------|
 | `status` | State, paths, ignores, env overrides |
-| `on` | Enable + repair manifests |
-| `off` | Disable |
 | `ignore-rule <id>` | Project-wide rule off (`overused-font` needs `--all-values`) |
 | `ignore-file <glob>` | All rules off for matching paths |
 | `ignore-value <id> <value> [--shared\|--local] [--reason "..."]` | Value suppression |
 | `ignore-value <id> "*" --file <glob> [--file …]` or `--files=` | One rule off in listed files only |
 | `reset` | Clear project hook config + provider entries |
+
+`on` and `off` exit 2 here: exonous installs and removes the editor hooks itself (`exonous install`). To pause the hook, set `hook.enabled` to `false` in `.impeccable/config.json` or `IMPECCABLE_HOOK_DISABLED=1` for one run.
 
 ## Flow
 
@@ -61,7 +61,7 @@ Manual `<skill-dir>/scripts/ui-design detect` honors project ignores unless `--n
 <skill-dir>/scripts/ui-design hooks <action> [args...]
 ```
 
-Relay stdout verbatim. After `off`: note hook stays off until `on`. After `on`: report configuration enabled; verify host loading and any required approval before claiming the next edit will run the hook. An enabled setting, manifest, or CLI consent record alone does not prove the host loaded or approved it; report unavailable host evidence explicitly. Keep the existing event timing.
+Relay stdout verbatim. An enabled setting, manifest, or CLI consent record alone does not prove the host loaded or approved it; report unavailable host evidence explicitly. Keep the existing event timing.
 
 ## Triage
 
