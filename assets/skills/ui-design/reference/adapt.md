@@ -1,4 +1,4 @@
-> **Additional context needed**: target platforms/devices and usage contexts.
+> **Additional context needed**: which platforms and devices are targeted, and the contexts of use.
 
 Carry an existing design into another context—viewport, device, platform, or use case. Adaptation is not uniform scaling; rethink for the new environment.
 
@@ -52,7 +52,7 @@ Breakpoints (typical): mobile 320–767; tablet 768–1023; desktop 1024+—or c
 
 Techniques: Grid/Flex reflow; container queries; `clamp()`; media queries; show/hide per context.
 
-Touch: larger targets; spacing; replace hover-only paths; touch feedback; thumb zones. Handle `pointercancel`, lost capture, blur, and extra pointers; arbitrate dragging against scrolling and restore a usable state after interruption. Custom controls (sliders, drag surfaces, scrollable strips) need two checks: the primary drag completes, and a swipe across them still scrolls. Report what produced the evidence (emulated viewport, synthesized touch, engine, device) and name what stayed untested.
+Touch: larger targets; spacing; replace hover-only paths; touch feedback; thumb zones. Handle `pointercancel`, lost capture, blur, and extra pointers; arbitrate dragging against scrolling and restore a usable state after interruption. Custom controls (sliders, drag surfaces, scrollable strips) need two checks: the primary drag completes, and a swipe across them still scrolls. Report the source of each piece of evidence (engine, device, emulated viewport, synthesized touch) and name what stayed untested.
 
 Content: avoid heavy `display:none` downloads; progressive enhancement; lazy load; responsive images (`srcset`, `picture`).
 

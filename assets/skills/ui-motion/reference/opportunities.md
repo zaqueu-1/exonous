@@ -32,7 +32,7 @@ Must name: feedback, spatial consistency, state indication, preventing jarring c
 
 ### 3. Speed budget
 
-Must fit standard durations (UI &lt;300ms; modals, drawers, sheets and toasts are the exceptions) — see `SKILL.md` table. Showy slow motion fails. Prefer `transform` and `opacity`; `clip-path` (hold-to-confirm) and measured height (accordions) are the documented exceptions.
+Must fit standard durations (UI &lt;300ms, except modal, drawer, sheet and toast) — see `SKILL.md` table. Showy slow motion fails. Prefer `transform` and `opacity`. Two sanctioned outliers: `clip-path` for a hold-to-confirm fill, and animating a measured height on an accordion.
 
 ### 4. Function
 

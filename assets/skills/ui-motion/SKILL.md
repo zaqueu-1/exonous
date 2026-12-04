@@ -62,7 +62,7 @@ Pick stronger curves from [easing.dev](https://easing.dev/) or [easings.co](http
 | Toast (Sonner-style) | 400, plain `ease` |
 | Marketing | longer OK |
 
-**UI motion stays under 300ms.** Modals, drawers, sheets and toasts are the documented exceptions (a toast's plain `ease` is the one place that curve is allowed on enter); marketing may run longer. Faster spinners and snappier selects change perceived speed without changing load time.
+**UI motion stays under 300ms.** Exceptions on record: modal, drawer, sheet, toast (only a toast may enter on plain `ease`). Marketing may run longer. Faster spinners and snappier selects change perceived speed without changing load time.
 
 ### When not to animate
 
@@ -86,7 +86,7 @@ Prefer **transform** and **opacity** (plus sanctioned **clip-path** where recipe
 - CSS transitions retarget mid-flight; keyframes restart — use transitions for rapid toggles (toasts, stacks).
 - Springs carry velocity through interruption — good for drags. Cancellation or removal must leave intended content visible, focus valid, and state settled without waiting for callbacks from animations that no longer run.
 - Diagnose before optimizing: identify the installed library version, feature used, and target browser. Profile the interaction under representative load before replacing `x`/`y`/`scale` with a full `transform` string; syntax alone proves neither execution thread nor GPU acceleration.
-- Do not drive child transforms via a CSS variable on a parent — set `transform` on the element being moved.
+- Set `transform` directly on the moving element; a parent-level CSS variable feeding child transforms is off-limits.
 
 Avoid redundant entrances on both a container and its children. Sequencing must keep controls usable while motion runs.
 

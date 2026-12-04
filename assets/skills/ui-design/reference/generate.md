@@ -1,60 +1,60 @@
 # Generate
 
-> **Ask only for:** the target element, when the request does not name one that resolves to a single match on the page.
+> **Ask only for:** the target element, and only if the request fails to name one that resolves to exactly one match on the page.
 
-`generate` is a shortcut into live mode. The user names an element, a direction and a count in one sentence; one engine call boots the live helper, has the overlay in the page the harness already shows scroll to and select that element, and returns the same `generate` event a manual pick would. From that event on, the design work is [live.md](live.md)'s **On `generate` events**, unchanged; read it fully if you have not this session. This file covers only the plumbing. Everything runs locally against the user's dev server.
+`generate` jumps straight into live mode. In a single sentence the user gives an element, a direction and a count. One engine call starts the live helper, makes the overlay inside the page the harness is already showing scroll to that element and select it, and hands back the very `generate` event a manual pick would have produced. Past that event the design work is [live.md](live.md)'s **On `generate` events**, as written; if you have not read it yet this session, read all of it. This file only covers the wiring. It all runs on this machine against the user's dev server.
 
-**Web only.** Native projects (`ios`, `android`, `adaptive`) have no live overlay: decline and offer `bolder` or `quieter` on the source.
+**Web only.** Native projects (`ios`, `android`, `adaptive`) lack a live overlay, so turn the request down and suggest `bolder` or `quieter` applied to the source.
 
-Setup is the normal one (`context`, this file, [craft-floor.md](craft-floor.md) before editing). Three rules:
+Setup is the usual sequence (`context`, this file, then [craft-floor.md](craft-floor.md) before any edit). Three rules on top:
 
-- Never run `init` or `document`, and never ask for PRODUCT.md or DESIGN.md inside this command. The start call prints them under `boot` when they exist and says `contextMissing` when they do not; then take identity from the event and offer `init` in one line after the session.
-- Never hand-write a variants wrapper or invent a session id. Only the browser mints ids (8 hex characters). A missing event means rerun step 2.
-- Ignore hook findings while live markers are in the file, and never restyle variants to quiet them; accept verifies the file once the variant is permanent.
+- Do not run `init` or `document`, and do not request PRODUCT.md or DESIGN.md during this command. When those files exist the start call prints them under `boot`; when they don't it reports `contextMissing`. In that case derive identity from the event and, once the session ends, offer `init` in a single line.
+- Do not write a variants wrapper by hand or make up a session id. Ids come only from the browser (8 hex characters). No event means run step 2 again.
+- While live markers sit in the file, disregard hook findings and do not restyle variants to silence them; once a variant is made permanent, accept checks the file.
 
 ## 1. Parse the request
 
-- **Count**: the number in the request, else 3; the protocol caps it at 8.
-- **Direction**: map the wording onto the live action vocabulary, never a new value. bold / stronger → `bolder`; calm / softer → `quieter`; simpler / minimal → `distill`; refined / tightened → `polish`; type words → `typeset`; color words → `colorize`; arrangement or spacing → `layout`; device or breakpoint → `adapt`; motion → `animate`; playful → `delight`; rule-breaking → `overdrive`. Intent without a vocabulary word ("warmer", "more premium") uses the general action with the user's wording as `--prompt`; an action plus extra intent ("bolder but monochrome") uses that action with the rest as `--prompt`. No direction at all ("better", "some options", "variants") → ask one question listing the vocabulary; "you pick" maps to the general action with the original wording as prompt.
-- **Element**: the description ("the pricing cards"), resolved to a selector in step 2.
+- **Count**: whatever number the request gives, otherwise 3. The protocol limits it to 8.
+- **Direction**: translate the wording into the live action vocabulary; never coin a value. bold / stronger → `bolder`; calm / softer → `quieter`; simpler / minimal → `distill`; refined / tightened → `polish`; words about type → `typeset`; words about color → `colorize`; arrangement or spacing → `layout`; device or breakpoint → `adapt`; motion → `animate`; playful → `delight`; rule-breaking → `overdrive`. If the intent carries no vocabulary word ("warmer", "more premium"), use the general action and pass the user's phrasing as `--prompt`. If it names an action plus more ("bolder but monochrome"), use that action and send the remainder as `--prompt`. If no direction is given ("better", "some options", "variants"), ask a single question that lists the vocabulary; "you pick" becomes the general action with the original phrasing as prompt.
+- **Element**: the user's description ("the pricing cards"); step 2 turns it into a selector.
 
 ## 2. Reuse the page, then start
 
-Reuse the running dev server and the tab the harness already shows; a second server or window is the failure this step exists to prevent.
+Stay on the dev server that is already up and the tab the harness already displays. Spawning a second server or window is exactly what this step guards against.
 
-1. Find the dev server, cheapest source first: the user's message, an open browser tab on the app, a server the harness started, a terminal that printed its URL. Its origin is `--dev-url`. None found: start without `--dev-url`; the boot probes and its verdict says what to do (`browser_needed` names the URL to open, `no_dev_server` means start the project's dev script first).
-2. Open the route that renders the element in the harness browser, then run:
+1. Locate the dev server, checking the cheapest source first: the user's message, a browser tab already open on the app, a server the harness launched, a terminal that printed its URL. Pass its origin as `--dev-url`. If nothing turns up, start without `--dev-url`; boot probes on its own and its verdict tells you the next move (`browser_needed` gives the URL to open, `no_dev_server` means run the project's dev script first).
+2. In the harness browser, open the route where the element renders, then run:
 
 ```bash
 <skill-dir>/scripts/ui-design live-generate --target src/App.jsx --dev-url http://127.0.0.1:5173/ --selector ".pricing-grid" --action bolder --count 3 --boot --wait-for-browser 60000
 ```
 
-Without a browser tool, use `--open --wait-for-browser 120000`; on `browser_open_failed`, give the user the URL in one line and rerun.
+With no browser tool, pass `--open --wait-for-browser 120000` instead; if you get `browser_open_failed`, hand the user the URL in one line and run it again.
 
-- `--target`: the file rendering the element, when obvious.
-- `--selector`: a unique class first, then landmark tag plus class, an id last (every variant mounts a copy, so ids repeat). For a plural request ("the cards"), target their shared container. One source read is allowed to find it; `--dry-run` resolves without starting anything.
-- Also: `--prompt`, `--text` (keep matches containing a visible snippet), `--index` (1-based pick).
+- `--target`: the file that renders the element, when that is plain.
+- `--selector`: prefer a unique class, then a landmark tag with a class, and an id only as a last resort (each variant mounts its own copy, so ids get duplicated). For a plural ask ("the cards"), point at the container they share. You may read the source once to find it; `--dry-run` resolves the selector without launching anything.
+- Further options: `--prompt`, `--text` (keeps matches that contain a visible snippet), `--index` (1-based choice).
 
-Read `boot` first, then `event`. Every verdict carries `_instructions`, which win over this file: `ambiguous` → target the common container or add `--text`/`--index`; `no_match` → wrong route or selector; `dev_server_gone` → restart the dev server and rerun; `config_missing`/`config_invalid` → [live-setup.md](live-setup.md); `event: null` with `ok: true` → run `live-poll` once.
+Check `boot` before `event`. Each verdict includes `_instructions`, and those override this file: `ambiguous` → aim at the shared container or add `--text`/`--index`; `no_match` → the route or selector is wrong; `dev_server_gone` → bring the dev server back up and rerun; `config_missing`/`config_invalid` → [live-setup.md](live-setup.md); `event: null` alongside `ok: true` → run `live-poll` one time.
 
-Done when the output shows `ok: true`, a `sessionId` and an `event`, with at most one server started and one tab opened by you.
+This step is done once output has `ok: true`, a `sessionId` and an `event`, and you started no more than one server and opened no more than one tab.
 
 ## 3. Write the variants
 
-Handle the event exactly as live.md's **On `generate` events** says: the action's reference, the identity lock and variant planning in §4, delivery in §6 (each variant a full replacement of the element, all in one edit at the scaffold splice) and parameters in §7. Do not screenshot the page; the overlay is the review channel until accept.
+Treat the event precisely as live.md's **On `generate` events** directs: the action's reference, identity lock and variant planning from §4, delivery from §6 (every variant fully replaces the element, all written in a single edit at the scaffold splice), and parameters from §7. Skip screenshots; until accept, the overlay is where review happens.
 
-Reply and wait in one call:
+Reply and wait with one call:
 
 ```bash
 <skill-dir>/scripts/ui-design live-poll --reply EVENT_ID done --file src/App.jsx --then-poll
 ```
 
-Run it as the harness runs long waits (foreground with the longest timeout, or a background terminal that notifies on `accept|discard|variant_mount_failed|exit`). Never pass a short `--timeout`, never sleep-poll. `{"type":"timeout"}`: poll again, at most twice; after that tell the user the variants are live on the page to accept or discard, and end the turn. If the edit fails after the bar switched to generating, send `--reply EVENT_ID error "reason"` without `--then-poll`.
+Run it the way the harness handles long waits: foreground at the longest timeout allowed, or a background terminal that notifies on `accept|discard|variant_mount_failed|exit`. Do not pass a short `--timeout` and do not loop with sleeps. On `{"type":"timeout"}` poll again, twice at most; then tell the user the variants are on the page waiting for accept or discard, and end your turn. If the edit breaks after the bar has moved to generating, send `--reply EVENT_ID error "reason"` and leave off `--then-poll`.
 
-Tell the user in one line where the variants are and that they cycle with the bar's arrows, tune the knobs and accept the keeper.
+In one line, tell the user where the variants sit, that the bar's arrows cycle through them, that the knobs are tunable, and that they accept the one to keep.
 
 ## 4. Accept and close
 
-`discard`: nothing to do. `accept`: follow live.md's **Required after accept** (move the rules into the stylesheet that owns the element, bake chosen knob values, unwrap, drop `data-impeccable-*`, delete the inline style and markers), then `live-complete --id SESSION_ID` and confirm `phase: "completed"`. With `baked: true` the helper already did this.
+On `discard`, do nothing. On `accept`, follow live.md's **Required after accept**: move the rules into the stylesheet that owns the element, bake in the chosen knob values, unwrap, remove `data-impeccable-*`, delete the inline style and the markers. Then run `live-complete --id SESSION_ID` and check for `phase: "completed"`. If it reports `baked: true`, the helper has already done all of that.
 
-Close without being asked: `<skill-dir>/scripts/ui-design live-server stop`. Never kill or restart the dev server. More variants requested first → skip the close, repeat step 2 for the next element, close after the last choice. Unsure of state → `live-status`, then `live-resume`.
+Close on your own initiative: `<skill-dir>/scripts/ui-design live-server stop`. Do not kill or restart the dev server. If the user asks for more variants first, hold the close, redo step 2 for the next element, and close after their final pick. Not sure where things stand → `live-status`, then `live-resume`.

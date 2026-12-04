@@ -4,7 +4,7 @@ Diagnostic only: make every frame finish in time. Easing and duration are in `re
 
 ## Posture
 
-A fast laptop hides almost every cause here. Plan for a mid-range phone, and on a 120Hz panel the budget halves. Two failure modes, first worse: declaring "smooth on my machine", and sprinkling `will-change` as a first move. Most jank is the wrong property or a busy main thread, and `will-change` cures neither.
+A fast laptop hides almost every cause here. Target mid-range phones; a 120Hz panel cuts the budget in half. Two failure modes, first worse: declaring "smooth on my machine", and sprinkling `will-change` as a first move. Usually jank comes from animating an expensive property or from a congested main thread — `will-change` fixes neither.
 
 ## Hard rules
 
@@ -21,7 +21,7 @@ A fast laptop hides almost every cause here. Plan for a mid-range phone, and on 
 | Stutter while growing or moving something | Animate `transform`/`opacity`, not `width`/`height`/`top`/`margin` |
 | Choppy shadow | `filter: drop-shadow()` or a pre-rendered shadow layer; measure per browser |
 | Jank only during navigation, fetch or hydration | Run it as a CSS animation or WAAPI so the main thread cannot starve it |
-| Hand-written loop drops frames in React | Write to `ref.current.style`, not state |
+| React hand-rolled loop loses frames | Skip state; write `ref.current.style` |
 | Drag worsens as the list grows | Stop driving an inherited CSS variable; set `transform` on the element |
 | Blur transition lags (Safari worst) | Keep animated `blur()` under 20px |
 | Unrelated properties animate | Replace `transition: all` |
@@ -52,12 +52,12 @@ A small absolutely positioned element can animate a layout property without visi
 
 - JS driven by `requestAnimationFrame` (GSAP, Motion layout animations, values driven per frame by drag or `useTransform`) always shares the main thread.
 - CSS transitions, CSS keyframes and WAAPI can be handed to the compositor, so they keep going while scripts run. `transform` and `opacity` are the dependable cases; `filter`, `clip-path` and `background-color` are less consistent across browsers.
-- Handoff is best-effort; browsers decline it under conditions that change between versions. That is no reason to avoid `translateY(100%)` for elements of unknown size; correctness first.
+- Handoff is best-effort; when a browser refuses it varies from release to release. That is no reason to avoid `translateY(100%)` for elements of unknown size; correctness first.
 - Motion's `x`/`y`/`scale` shorthands versus a full `transform` string: what runs off the main thread depends on the installed version, so read that version's docs and profile before swapping notation (see `reference/web.md`).
 
 Watch for motion that plays while the page is busy: route transitions, tab indicators during navigation, anything alongside data loading. Moving such an animation from a JS layout animation to CSS is a common cure.
 
-Do not conclude "avoid JS animation". Springs, shared layout, exit animations and momentum need a library. Split: CSS for simple motion and anything that plays under load; a library for interruptible, gesture-driven motion.
+Do not conclude "avoid JS animation". Springs, shared layout, exit animations and momentum need a library. Divide the work: plain CSS handles simple effects and whatever runs while the page is busy; a library handles interruptible, gesture-driven motion.
 
 ## React: do not animate through state
 
@@ -73,17 +73,17 @@ Search `requestAnimationFrame`, `pointermove`, `scroll` and drag handlers for st
 ## Traps that look right
 
 - **Inherited CSS variable.** Writing a drag distance to a variable on a parent restyles every descendant per frame, so cost rises with content even though only `transform` changes. Set `transform` on the moving element.
-- **Blur.** Large animated blur is expensive, especially in Safari. 2–5px is enough to soften a crossfade.
+- **Blur.** Large animated blur is expensive, especially in Safari. A crossfade softens fine with just 2–5px.
 
 ## `will-change`
 
-A mid-animation CPU-to-GPU handoff can nudge an element by a pixel. `will-change: transform` on that element avoids the handoff. Add it only after you see the shift or measure dropped frames: browsers already promote elements animating `transform` or `opacity`, and each promoted layer costs GPU memory. Never on `*` or big containers. It earns its place on an expensive paint such as a large blurred element; keep that layer small.
+A mid-animation CPU-to-GPU handoff can nudge an element by a pixel. `will-change: transform` on that element avoids the handoff. Add it only after you see the shift or measure dropped frames: any element with a running `transform` or `opacity` animation gets promoted anyway, and each promoted layer costs GPU memory. Never on `*` or big containers. It earns its place on an expensive paint such as a large blurred element; keep that layer small.
 
 ## Workflow
 
 1. **Inventory.** Table of element, driver, properties, when it plays. Expand `transition: all` and shorthands into what they animate.
 2. **Diagnose**, in order of frequency: which properties (layout first, then shadow and radius); does jank coincide with a busy page; per-frame re-renders; worsening with content size; animated CSS variables or shorthand notation; blur above 20px; only then `will-change`.
-3. **Confirm with a recording**, not feel: DevTools Performance for long tasks and dropped frames, Animations panel to slow playback, a real mid-range phone over remote debugging. Desktop CPU throttling models a slow CPU, not a weak GPU or small memory budget.
+3. **Confirm with a recording**, not feel: DevTools Performance for long tasks and dropped frames, Animations panel to slow playback, remote debugging on an actual mid-range phone. Desktop CPU throttling only simulates slow processing; GPU weakness and tight memory stay invisible.
 4. **Report**, worst first (layout before paint, busy-thread before idle):
 
 ```

@@ -1,10 +1,10 @@
 # Gestures — drag, swipe, sheets, hold
 
-While a finger is down the UI is the finger; once it lifts, physics takes over. Every rule below follows from that split. Native recipes: `reference/expo.md`; spring and projection math: `native-ui/reference/apple.md`.
+Contact and release are two regimes: during contact the element obeys the finger exactly, after release physics owns it. The rules here all derive from that divide. Native recipes: `reference/expo.md`; spring and projection math: `native-ui/reference/apple.md`.
 
 ## Build or reuse
 
-A correct sheet needs momentum, overlay opacity tied to progress, velocity-aware dismissal, focus trapping and Escape handling. For drawers and bottom sheets default to [Base UI Drawer](https://base-ui.com/react/components/drawer) (`@base-ui/react/drawer`: swipe dismissal, snap points, focus handling). If the project already ships another drawer library, keep it. Hand-roll only what no library covers (custom swipe cards, bespoke drags). See `reference/ui-libraries.md`.
+Getting a sheet right means momentum, an overlay whose opacity tracks progress, dismissal that reads velocity, trapped focus, and an Escape key that closes it. For drawers and bottom sheets default to [Base UI Drawer](https://base-ui.com/react/components/drawer) (`@base-ui/react/drawer`: swipe dismissal, snap points, focus handling). If the project already ships another drawer library, keep it. Hand-roll only what no library covers (custom swipe cards, bespoke drags). See `reference/ui-libraries.md`.
 
 ## Two phases
 
@@ -17,7 +17,7 @@ Pointer down?
 
 ### Track
 
-- 1:1 means 1:1. Drive position from a motion value or direct `transform` writes; a spring while tracking makes the element lag the finger.
+- Tracking is strictly 1:1. Position comes from a motion value or from writing `transform` directly; a spring while tracking makes the element lag the finger.
 - Write `transform` on the dragged element itself. Updating an inherited CSS variable on a parent restyles every descendant per move and gets slower as content grows.
 - No React state per pointer event; use motion values or direct style writes.
 - Rubber-band at limits (Motion `dragElastic` near 0.2) instead of stopping dead.
@@ -31,7 +31,7 @@ Pointer down?
 
 ## Stay interruptible
 
-The user can catch a sheet mid-close and drag it back. Springs keep their velocity when retargeted; keyframes restart from zero and cannot be caught. Nothing a gesture can touch uses `@keyframes`: transitions or springs only.
+A closing sheet must be catchable: grab it halfway down and pull it back up. Springs keep their velocity when retargeted; keyframes restart from zero and cannot be caught. Nothing a gesture can touch uses `@keyframes`: transitions or springs only.
 
 ## Linked values
 
@@ -54,7 +54,7 @@ const overlayOpacity = useTransform(y, [0, drawerHeight], [1, 0]);
 />
 ```
 
-`dragMomentum` is on by default, right for a flung card. Turn it off when your own `onDragEnd` spring takes over, as above.
+`dragMomentum` defaults to on, which suits a card the user flings. Turn it off when your own `onDragEnd` spring takes over, as above.
 
 ## CSS-only sheets
 
@@ -85,4 +85,4 @@ Tracking stays: the user produces that motion. Remove momentum flings, bounce an
 
 ## When it still feels wrong
 
-A spring that feels off usually wants more damping. A gesture that stutters is a performance problem: check the Track rules, then `reference/performance.md`. For a feeling you cannot name, record it and step through frames.
+A spring that feels off usually wants more damping. Stutter during a gesture means a perf issue — review the Track rules first, then `reference/performance.md`. For a feeling you cannot name, record it and step through frames.

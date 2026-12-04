@@ -4,7 +4,7 @@ Guide for [Sonner](https://sonner.emilkowal.ski): mount once, call `toast()` fro
 
 ## Setup
 
-1. **Single `<Toaster />`** near app root (Next.js `layout.tsx` works in RSC). Never per-page or conditional — a second Toaster without its own `id` duplicates every untargeted toast.
+1. **Single `<Toaster />`** near app root (Next.js `layout.tsx` works in RSC). Never per-page or conditional — add another Toaster lacking an `id` and each untargeted toast shows twice.
 2. **`toast()` from client** — handlers, effects, callbacks. Server actions: return data; call `toast()` where the client handles the response.
 
 ```jsx
@@ -45,7 +45,7 @@ const handleUpload = async () => {
 
 **Rich title/description** — function returning JSX: `toast(() => <a href="/item">Open</a>)`
 
-**Multiple toasters** — unique `id` on each `<Toaster />`; target with `toast('…', { toasterId: 'sidebar' })`. A Toaster with an `id` renders only toasts aimed at it; one without an `id` renders only toasts with no `toasterId`.
+**Multiple toasters** — unique `id` on each `<Toaster />`; target with `toast('…', { toasterId: 'sidebar' })`. Giving a Toaster an `id` limits it to toasts addressed to that `id`; one without an `id` renders only toasts with no `toasterId`.
 
 **Close hooks** — `onDismiss` (button, swipe or `toast.dismiss()`); `onAutoClose` (timeout). No combined callback.
 

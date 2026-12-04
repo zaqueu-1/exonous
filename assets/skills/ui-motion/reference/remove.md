@@ -4,9 +4,9 @@ Subtractive counterpart to `reference/opportunities.md`. Puts every existing ani
 
 ## Posture
 
-The burden of proof is reversed: an animation stays only if it passes the gate. "It was already there" and "it looks nice" are not defenses. Agents add motion by default (scroll fades, card hover scale, animated palettes) and each is defensible alone while the sum makes a product feel slow.
+Every animation starts guilty and must clear the gate to survive. Neither "it was already there" nor "it looks nice" counts as a defense. Agents add motion by default (scroll fades, card hover scale, animated palettes) and each is defensible alone while the sum makes a product feel slow.
 
-Deleting everything is equally wrong. Motion that bridges a jarring change, such as a toast that would otherwise teleport in or a panel showing where it came from, earns its place. Removing it swaps a slow UI for a disorienting one.
+Deleting everything is equally wrong. Keep motion whose job is easing an abrupt jump: without it a toast pops into existence, and a panel loses any hint of its origin. Strip that and the UI trades slowness for disorientation.
 
 ## Hard rules
 
@@ -39,16 +39,16 @@ change, explanation)?
                     └── no  → KEEP
 ```
 
-Record the deciding branch per animation. Marketing pages get more room (one hero entrance, explanatory motion), but repeated scroll reveals on every section still fail.
+Record the deciding branch per animation. Marketing pages get more room (one hero entrance, explanatory motion); a scroll reveal repeated section after section still fails.
 
 ## Reduce means smaller, not different
 
 | Today | Becomes |
 | --- | --- |
 | Hover scale, lift or growing shadow | Color or opacity change, 150ms or less, same curve |
-| Slide or scale entrance on a frequent surface | Opacity only, ~150ms, same curve |
-| Over 300ms (not modal/drawer/sheet/toast) | 200–250ms, same curve |
-| Stagger over 80ms per item or 300ms total | At most 30ms per item, or fade the group as one |
+| Frequently seen surface entering with slide or scale | Fade alone, ~150ms, curve unchanged |
+| Over 300ms (not modal/drawer/sheet/toast) | 200–250ms, curve unchanged |
+| Stagger above 80ms per item or 300ms overall | At most 30ms per item, or fade the group as one |
 | Infinite pulse, shimmer or glow on a persistent element | Play once, or keep the static end state |
 
 If the reduced version no longer carries its purpose, delete it.
@@ -58,7 +58,7 @@ If the reduced version no longer carries its purpose, delete it.
 - **Keyboard and frequent**: palette or dialog opened by shortcut with enter/exit motion; sliding tab or segment switches; in-app route transitions; hover transforms on rows.
 - **Decoration**: fade-in-on-scroll everywhere (`whileInView`, observer reveal classes, AOS-style utilities); hover lift on secondary cards; infinite loops on non-loading icons, gradient blobs, glowing borders; staggers on lists loaded constantly.
 - **Functional data**: charts redrawing from zero each mount; numbers counting up on load; table rows animating in on fetch.
-- **Over-engineering**: spinners or skeleton shimmer on work under 300ms (the flash reads as a glitch); `transition: all`.
+- **Over-engineering**: spinners or skeleton shimmer on work finishing within 300ms (users read that brief flash as a bug); `transition: all`.
 
 Sweep terms: `transition`, `animation`, `@keyframes`, `motion.`, `animate=`, `whileInView`, `whileHover`, `AnimatePresence`, `layout`, `stagger`, `infinite`, `animate-`, `IntersectionObserver`.
 
@@ -75,16 +75,16 @@ Removal is not find-and-replace. Check each:
 
 ## Cleanup
 
-Delete unreferenced `@keyframes` and animation utilities, `motion.div` that no longer has motion props, empty `AnimatePresence` wrappers and unused variants, motion imports in files that no longer animate, and token or Tailwind animation entries with zero references. If the motion library is now unused, propose dropping the dependency.
+Delete unreferenced `@keyframes` and animation utilities, `motion.div` that no longer has motion props, empty `AnimatePresence` wrappers and unused variants, motion imports left in files with nothing animated, and unreferenced token or Tailwind animation entries. Once nothing uses the motion library, propose dropping the dependency.
 
 ## Workflow
 
 1. **Recon**: stack, libraries, where motion lives, product personality, frequency map of animated surfaces.
-2. **Sweep** the hunt list. Done when each class yielded candidates with `file:line` or was cleared.
+2. **Sweep**: walk the hunt list. Finished once each class yielded candidates with `file:line` or was cleared.
 3. **Gate** each candidate; note the branch.
 4. **Hazards** for every delete or reduce; list the ones that applied or "none".
 5. **Edit**, then cleanup.
-6. **Verify**: type-check and tests if present, and grep every removed keyframe, class and variant name to prove nothing references it.
+6. **Verify**: type-check and tests if present, and grep for each deleted keyframe, class and variant name, proving no reference remains.
 7. **Report**.
 
 ## Report

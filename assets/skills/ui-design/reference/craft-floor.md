@@ -20,6 +20,6 @@ Read immediately before editing UI once direction is fixed. Do not recite this l
 
 **Layout:** uniform icon-card grids; cards inside cards; stat hero; eyebrow labels above titles (**remove eyebrows**); decorative 01/02/03; modals for inline work.
 
-**Finish:** gradient type; vanity glass; any one-sided accent bar on a rounded box (border, inset shadow, or pseudo-element, any colour or state; use a full border, tint, or leading icon/label instead); neo-brut shadow cosplay; chart jewelry instead of content; mono cosplay; stock display fonts on custom worlds; emoji icons; circle masks on photos; theme from category not scene.
+**Finish:** gradient type; vanity glass; any one-sided accent bar on a rounded box (in any colour or state, whether drawn as border, inset shadow or pseudo-element; swap in a full border, a tint, or a leading icon/label); neo-brut shadow cosplay; chart jewelry instead of content; mono cosplay; stock display fonts on custom worlds; emoji icons; circle masks on photos; theme from category not scene.
 
 Mechanics here; poetry comes from the chosen world—when unsure, choose the bolder honest version.

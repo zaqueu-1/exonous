@@ -42,7 +42,7 @@ Derive **5–7** structurally different layouts from content and behavior. For a
 <skill-dir>/scripts/ui-design concept-seed --scope surface --mode <mode>
 ```
 
-The MODE RULES block it prints comes from [mode-persuade.md](mode-persuade.md), [mode-operate.md](mode-operate.md) or [mode-read.md](mode-read.md); keep those sections authoritative for directions and comps.
+The MODE RULES block it prints comes from [`mode-persuade.md`](mode-persuade.md), [`mode-operate.md`](mode-operate.md) or [`mode-read.md`](mode-read.md); keep those sections authoritative for directions and comps.
 
 The engine deals three structures for equal cards (kicker **THE ROLL**, steer, re-roll). With image gen + comp default (`.impeccable/config.json`), each card declares a comp under `.impeccable/mocks/decision/` per [visualize.md](visualize.md). Anchor identity by giving the harness image tool the reference screenshot plus a structure-led prompt. Without images or under code-led default, cards carry `wireframe` schematics from:
 
@@ -195,7 +195,7 @@ Render each plate with the harness image tool between `--plate-prompt` and `embe
 
 Parallel plates → **exo-designer** + [degraded/asset-producer.md](degraded/asset-producer.md). Comp crop is reference only—not shipping pixels. `--force` only when user downgrades comp authority (quote reason).
 
-Before any page code, run the plan and asset review in [component-review.md](component-review.md); the hero phase stays closed until the user accepts it.
+Before any page code, the user reviews plan and assets per [`component-review.md`](component-review.md); the hero phase stays closed until the user accepts it.
 
 **hero phase commands:**
 
@@ -231,7 +231,7 @@ Validate captures (motion settled, full page, correct dimensions). Hookless web:
 
 Screenshots → `.impeccable/review/` (`desktop.png`, `mobile.png`, `user-<w>.png`, native per class).
 
-Spawn **exo-designer** + [degraded/finish-reviewer.md](degraded/finish-reviewer.md) with request, contract, artifact path, screenshots, hook findings, QUALITY BAR paths, comp/spec/diff paths, craft-floor path, platform refs. Fresh subagent, no forked transcript; one long wait; respawn once if empty. No subagents → in-thread degraded brief (disclose).
+Spawn **exo-designer** + [`degraded/finish-reviewer.md`](degraded/finish-reviewer.md) with request, contract, artifact path, screenshots, hook findings, QUALITY BAR paths, comp/spec/diff paths, craft-floor path, platform refs. Fresh subagent, no forked transcript; one long wait; respawn once if empty. No subagents → in-thread degraded brief (disclose).
 
 Dispositions: **recapture** · **rebuild** · **ship** · **fix** (verdict pass on listed fixes; two unattended verdict rounds max).
 
