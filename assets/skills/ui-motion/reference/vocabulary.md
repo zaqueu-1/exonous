@@ -84,7 +84,7 @@ Best match first; 1–2 alternates if close. Disambiguate (e.g. crossfade vs sha
 - **Damping** — Oscillation decay — lower = more bounce.
 - **Mass** — Heaviness of moving object.
 - **Bounce** — Overshoot then settle.
-- **Perceptual duration** — How long a spring takes to look finished.
+- **Perceptual duration** — The time until a spring appears settled to the eye.
 - **Momentum** — Velocity continues after release.
 - **Velocity** — Speed/direction; springs preserve on interrupt.
 - **Interruptible animation** — Retarget mid-flight smoothly.
@@ -116,7 +116,7 @@ Best match first; 1–2 alternates if close. Disambiguate (e.g. crossfade vs sha
 - **Dropped frame** — Missed paint deadline hitch.
 - **Compositing** — GPU layer move/fade without layout.
 - **will-change** — Hint upcoming animation for promotion.
-- **Layout thrashing** — Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles, forcing a synchronous layout each pass. Animating layout properties is a different problem.
+- **Layout thrashing** — Writing styles and then immediately reading layout (`offsetHeight`, `getBoundingClientRect`), forcing a synchronous layout each pass. Animating layout properties is a different problem.
 
 ### Principles
 - **Purposeful animation** — Motion serves orientation/feedback, not filler.

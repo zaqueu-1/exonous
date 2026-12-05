@@ -1,26 +1,26 @@
 # Region map
 
-A region map lists what is actually visible in the approved comp before any asset is produced. It is neither a page build nor an asset approval.
+Before producing any asset, write a region map: an inventory of what the approved comp really shows. It does not build the page and it does not approve assets.
 
-1. `<skill-dir>/scripts/ui-design comp-spec --comp <comp.png> --grid`, then open both the original and the gridded image.
-2. `<skill-dir>/scripts/ui-design comp-spec --schema` prints the fields. Write `regions.json` with a `regions` array; each entry has a stable `id`, a `kind`, a `note`, and exactly one of `pixelBox`, normalized `box` or `grid`, measured against the original comp size.
-3. `<skill-dir>/scripts/ui-design comp-spec --comp <comp.png> --regions regions.json --inspect-map` writes a report, an overlay, exact crops and comparison sheets of masked references (`--json` prints the full report, sheet paths under `comparisonSheets`).
-4. Open the comparison sheets first, then single crops where detail matters. Check bounds against the original and look for foreground pixels a box cuts off, not only geometry errors. Overlapping non-container code boxes are masked whole, gaps included, so box separate text elements separately and keep artwork in the gaps visible; a container states the layout extent and never stands in for its children. Fix the map and inspect again into a fresh output directory. Zero errors does not prove the crops are right, and coverage warnings are hints, not a completeness check.
+1. Run `<skill-dir>/scripts/ui-design comp-spec --comp <comp.png> --grid` and open the untouched image alongside the gridded one.
+2. `<skill-dir>/scripts/ui-design comp-spec --schema` lists the fields. Author `regions.json` holding a `regions` array. Every entry gets a stable `id`, a `kind`, a `note`, and one, and only one, of `pixelBox`, a normalized `box` or `grid`, all measured on the original comp dimensions.
+3. `<skill-dir>/scripts/ui-design comp-spec --comp <comp.png> --regions regions.json --inspect-map` produces a report, an overlay, exact crops, and comparison sheets built from masked references (`--json` dumps the whole report, with sheet paths under `comparisonSheets`).
+4. Look at the comparison sheets before anything else, then at individual crops wherever detail counts. Compare bounds with the original and hunt for foreground pixels that a box slices off, beyond plain geometry mistakes. Code boxes that overlap and are not containers get masked as one block, gaps and all, so give separate text elements separate boxes and leave artwork showing in the gaps. A container declares the layout's extent and is never a substitute for its children. Correct the map and inspect again, writing to a new output directory. An error count of zero does not mean the crops are correct, and coverage warnings only hint; they do not confirm completeness.
 
-A request that ends at mapping stops here with the map, the inspection report and open findings. To continue a build, measure the map with `comp-spec --comp <comp.png> --regions regions.json` and return to [new-work.md](new-work.md).
+If the request only asked for mapping, end here and deliver the map, the inspection report and any open findings. To keep building, measure the map with `comp-spec --comp <comp.png> --regions regions.json` and go back to [new-work.md](new-work.md).
 
-`--auto` only scaffolds horizontal bands; it does not identify elements and never replaces writing the map.
+`--auto` just scaffolds horizontal bands. It recognizes no elements and is never a substitute for authoring the map.
 
 ## Containment
 
-`parentId` points at an enclosing region marked `container: true`. Parent and children keep their own ids and crops, and approving one never approves the other.
+`parentId` refers to a surrounding region flagged `container: true`. Parent and child each retain their own id and crop, and approval of one never carries over to the other.
 
 ## Split by what changes independently
 
-Give each independently changing thing its own region: swappable content (photos, products, people), moving parts (anything a hover or the signature interaction moves) and structure (frames, surrounds, ornament). A window with open shutters onto a room is three kinds of region: the surround as a plate with a transparent opening, the room as an `image` underneath, and one plate per shutter, composited in the page. `comp-spec` flags a raster region whose note describes both a frame and the view through it (`baked-composite`), and the plan review raises it first.
+Anything that can change on its own gets a region of its own: content that can be swapped (photos, products, people), parts that move (whatever a hover or the signature interaction shifts), and structure (frames, surrounds, ornament). Picture a window with open shutters looking into a room: that is three region kinds. The surround is a plate with a transparent hole, the room is an `image` beneath it, and each shutter is its own plate, all composited in the page. `comp-spec` raises `baked-composite` on a raster region whose note covers both a frame and what is seen through it, and plan review puts that flag at the top.
 
 ## Painted material
 
-While measuring, `comp-spec` flags `text`, `control` or `chrome` regions (containers included) whose crop looks painted, with many colors or soft gradients (`painted-pixels`). The plan review shows those first, together with regions marked `codeDrawn`. Do not wait for the user to catch it: painted material (a figure, a photo, a metal or paper surface) is `plate`, `image` or `texture` from the start.
+During measurement, `comp-spec` raises `painted-pixels` on any `text`, `control` or `chrome` region (containers too) whose crop looks painted, full of colors or soft gradients. Plan review lists those first, next to regions marked `codeDrawn`. Do not count on the user spotting it: painted material such as a figure, a photo, or a metal or paper surface is a `plate`, `image` or `texture` right from the start.
 
-Comp crops are evidence, never shipping assets; the inspector marks its PNGs as comp-derived.
+Crops from the comp serve as evidence and never ship as assets; the inspector tags its PNGs as derived from the comp.

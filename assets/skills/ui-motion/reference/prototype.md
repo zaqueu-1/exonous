@@ -9,7 +9,7 @@ Divergence is the product — three accent tweaks teach nothing. Each variant mu
 ## Hard rules
 
 1. **No production edits** until user picks winner (Phase 6).
-2. Variants differ on a **named axis** (layout, density, personality, motion model) — shared tokens OK.
+2. Each variant varies along one **named axis** (layout, density, personality, motion model) — shared tokens OK.
 3. Each variant **works** — real interactions, plausible copy, no lorem/dead controls.
 4. Picker chrome is **spec-fixed** below — not themed to the product.
 5. After promote, remove prototype surface unless user keeps it.
@@ -46,7 +46,7 @@ Share URL/path and keyboard hints.
 
 ### 6 — Promote
 
-Integrate winner into production conventions; delete prototype dir unless `keep … leave the picker`. Done when the winner renders and responds in its production location on project tokens, project checks pass, and nothing imports from the removed prototype surface.
+Integrate winner into production conventions; delete prototype dir unless `keep … leave the picker`. Done when the chosen variant works in place in production, styled with project tokens, project checks pass, and nothing imports from the removed prototype surface.
 
 ### Invocation
 

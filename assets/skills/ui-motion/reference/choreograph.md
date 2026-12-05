@@ -4,11 +4,11 @@ Rules for the relationships between animations: order, overlap, timing, stillnes
 
 ## Posture
 
-The usual mistake is adding: a delay per child, a panel that slides and then drips its contents in, an old view that waits politely for the new one. Each piece is smooth; the sum makes users wait for a performance to end. Cut moving parts first, then run what remains in parallel. Sequence only when order carries meaning.
+The usual mistake is adding: a delay per child, a panel that slides and then drips its contents in, an old view that waits politely for the new one. Each piece is smooth; the sum makes users wait for a performance to end. Cut moving parts first, then run what remains in parallel. Reach for a sequence only if the order itself means something.
 
 ## Hard rules
 
-1. **One entrance per container.** If the panel moves in, its contents are already inside it. Never animate a parent and also stagger its children.
+1. **A container gets a single entrance.** Contents ride inside a panel that moves in; they never arrive on their own. Never animate a parent and also stagger its children.
 2. **No stagger on frequent or keyboard-driven UI** (menus, palettes, tab content, list rows). Items appear together or not at all.
 3. **No uniform stagger.** Equal delay, distance, duration and curve across items reads as a metronome. Vary by importance.
 4. **Never block input.** Whatever is visible is clickable; a late item must not hold back a control the pointer is already heading for.
@@ -40,13 +40,13 @@ Two leads means a hierarchy problem that motion cannot fix; say so. Most groups 
 
 - **A leaving element stops occupying space immediately.** Take it out of flow at removal (absolute position at its current spot) so siblings close the gap while it fades. In Motion that is `AnimatePresence mode="popLayout"`; the default `sync` keeps the exiting node in layout.
 - **Swapping views in one container is a crossfade**: old exits while new enters, again with `popLayout`.
-- **Sub-animations of one component share a timing family.** A drawer that opens in 500ms and resizes in 200ms reads as two objects. Inner motion may be lighter but stays in the same easing family; set it once with `MotionConfig` or a shared custom property.
+- **Keep every sub-animation of a component in one timing family.** A drawer that opens in 500ms and resizes in 200ms reads as two objects. Inner motion may be lighter but stays in the same easing family; set it once with `MotionConfig` or a shared custom property.
 
 ### Overlap (stagger)
 
 - Product UI: 30–80ms between items, whole group under about 300ms. Long lists: stagger the first few, let the rest arrive with the last.
-- Marketing and first-run: 100–150ms steps on 0.5–0.6s entrances are fine; seen once, part of the message.
-- Order follows importance, not DOM order. Merge items that read as one unit (title plus first paragraph) into one beat.
+- Marketing and first-run: entrances of 0.5–0.6s with 100–150ms between them are fine; the user sees them once and they carry the story.
+- Sort by importance; DOM order is irrelevant. Merge items that read as one unit (title plus first paragraph) into one beat.
 - Vary treatment too: lead travels furthest, support less, decoration only fades. Gaps that shrink along the group read as a wave.
 - Direction follows reading order, or radiates from the point the user touched.
 
@@ -54,16 +54,16 @@ Two leads means a hierarchy problem that motion cannot fix; say so. Most groups 
 
 Only when overlap would look wrong: two dense states in a container changing size on both axes (old leaves, then new enters, or use a duplicate-layer crossfade); one element visibly passing through another (reveal the front face only as items land); cause and effect drawing (box outline, then tick, second starting just before the first ends, both holding their end state with `forwards`/`both`).
 
-Overlap the handoff slightly. That is what turns a queue into one gesture.
+Overlap the handoff slightly — the overlap is what makes a queue read as a single gesture.
 
 ## Step 3 — hang secondary motion on the right moment
 
-Tie each supporting effect to a moment of the lead (start, impact, settle), not an eyeballed delay. A background pulse belongs to the click, not the earlier hover. Accent lines land in the final fifth of the lead's timeline, most important first, others about 40ms behind. A repeat action skips the buildup and plays at once.
+Tie each supporting effect to a moment of the lead (start, impact, settle), not an eyeballed delay. A background pulse belongs to the click, not the earlier hover. Accent lines land in the final fifth of the lead's timeline, most important first, others about 40ms behind. On a repeated action, drop the buildup and play immediately.
 
 ## Step 4 — scale timing to the change
 
 - Derive resize-fade duration from the distance and clamp it, so a tiny jump does not flicker and a big one does not snap.
-- Smaller elements need more bounce to read as alive; tune per state.
+- Give smaller elements extra bounce, otherwise they look inert; tune per state.
 - Few states: hand-tune each transition. Formulas only when there are too many to tune.
 
 ## Step 5 — direction and exits
@@ -82,7 +82,7 @@ Re-trigger mid-sequence (hover out halfway, double-click Next, switch menus whil
 | Tool | Use for |
 | --- | --- |
 | CSS `--delay` per item, keyframe with `animation-fill-mode: both` | One-shot entrances; `both` stops late items flashing their end state first |
-| Motion variants, `delayChildren: stagger(…)` | Groups that enter and exit with React state; `stagger` accepts `from` and `ease` for non-uniform delays |
+| Motion variants, `delayChildren: stagger(…)` | Groups whose enter and exit follow React state; `stagger` accepts `from` and `ease` for non-uniform delays |
 | Motion `useAnimate` | Several elements across several events where you must await completion; heavy, avoid for a simple stagger |
 
 ```css
@@ -101,6 +101,6 @@ Reduced motion collapses the choreography: drop delays and travel, keep opacity,
 
 ## Output
 
-1. **Timeline**, one row per mover in start order: element, role, start, duration, motion, relationship. Done when every inventoried element has a row.
+1. **Timeline**, one row per mover in start order: element, role, start, duration, motion, relationship. Complete once each inventoried element owns a row.
 2. **Not moving**, up to 5 elements you stripped motion from, each with its reason (or "none").
 3. **Feel check**: what code cannot show — does the stagger read as a wave, does the swap read as one object — and the exact moment to scrub on a recording.
