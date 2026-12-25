@@ -135,12 +135,12 @@ Shipped content is our own text; provenance lives only in `maintainer/pege/sourc
 
 ## The quanthub mirror
 
-`quanthubbr/tron-claude-config` mirrors this repo and keeps its name, so quanthub consumers install from there. `.github/workflows/sync-from-upstream.yml` runs only on the mirror. Every hour it copies `main` and every missing `v*` release tag from `zaqueu-1/exonous` (repo-mode updates of `@tron/claude-config` read those tags).
+`quanthubbr/tron-claude-config` mirrors this repo and keeps its name, so quanthub consumers install from there. `.github/workflows/sync-from-upstream.yml` runs only on the mirror. Every hour it copies every missing `v*` release tag and then `main` from `zaqueu-1/exonous` (repo-mode updates of `@tron/claude-config` read those tags). The org ruleset `main-protegida` requires an approved PR on `main`, so the `main` push is rejected unless the org grants GitHub Actions a bypass; the job then warns and the tags still land.
 
 GitHub never lets `GITHUB_TOKEN` push changes under `.github/workflows/`. So the mirror keeps its own workflows: each sync is a new commit with the upstream tree and the mirror's `.github/workflows`, never a fast-forward. No secret or admin setting is needed. The mirror's history is generated, so fix things here, never on the mirror.
 
 - `bash maintainer/mirror-sync.sh` runs the sync now; `--check` diffs canonical `main` against the mirror, ignoring workflows.
-- After changing `sync-from-upstream.yml` and merging it, run `bash maintainer/mirror-sync.sh --install-workflow` once. It needs push access and the gh `workflow` scope.
+- After changing `sync-from-upstream.yml` and merging it, run `bash maintainer/mirror-sync.sh --install-workflow` once. It pushes branch `ci/sync-workflow` to the mirror and opens a PR that needs one quanthub approval; it needs push access and the gh `workflow` scope.
 
 ## Removing the bridge (v3.0.0)
 

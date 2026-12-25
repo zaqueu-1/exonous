@@ -47,8 +47,12 @@ case "${1:-}" in
       echo "Mirror already runs this sync workflow."
       exit 0
     fi
-    git push "$MIRROR_URL" "$(git commit-tree "$tree" -p "$mirror" -m "ci: update the sync workflow from ${UPSTREAM_REMOTE}/main")":refs/heads/main
-    echo "Sync workflow installed on ${MIRROR}; run \`bash maintainer/mirror-sync.sh\` to sync now."
+    # The quanthubbr org ruleset requires an approved PR on main, so the workflow goes in through one.
+    branch=ci/sync-workflow
+    git push --force "$MIRROR_URL" "$(git commit-tree "$tree" -p "$mirror" -m "ci: update the sync workflow from ${UPSTREAM_REMOTE}/main")":"refs/heads/$branch"
+    gh pr create -R "$MIRROR" --base main --head "$branch" --title "ci: update the sync workflow" \
+      --body "Generated from zaqueu-1/exonous \`$WORKFLOW\`. After merging, run \`bash maintainer/mirror-sync.sh\` to sync now."
+    echo "Sync workflow PR opened on ${MIRROR}; it needs one approval before merging."
     ;;
   *)
     echo "Usage: $0 [--check | --install-workflow]" >&2

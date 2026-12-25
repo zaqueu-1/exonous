@@ -37,16 +37,17 @@ jobs:
             git write-tree
           }
 
-          up=$(git rev-parse upstream/main)
-          tree=$(mirror_tree "$up")
-          if [ "$tree" != "$(git rev-parse "$base^{tree}")" ]; then
-            git push origin "$(git commit-tree "$tree" -p "$base" -m "sync: zaqueu-1/exonous@$up")":refs/heads/main
-          else
-            echo "main already matches upstream $up"
-          fi
-
+          # Tags first: installs read them, and the org ruleset on main (PR required) does not cover tags.
           for tag in $(git for-each-ref --format='%(refname:lstrip=2)' refs/upstream-tags); do
             git rev-parse -q --verify "refs/tags/$tag" >/dev/null && continue
             src=$(git rev-parse "refs/upstream-tags/$tag^{commit}")
             git push origin "$(git commit-tree "$(mirror_tree "$src")" -p "$base" -m "release $tag: zaqueu-1/exonous@$src")":"refs/tags/$tag"
           done
+
+          up=$(git rev-parse upstream/main)
+          tree=$(mirror_tree "$up")
+          if [ "$tree" = "$(git rev-parse "$base^{tree}")" ]; then
+            echo "main already matches upstream $up"
+          elif ! git push origin "$(git commit-tree "$tree" -p "$base" -m "sync: zaqueu-1/exonous@$up")":refs/heads/main; then
+            echo "::warning::main not synced to $up: the org ruleset requires a PR on main. Release tags are synced."
+          fi
