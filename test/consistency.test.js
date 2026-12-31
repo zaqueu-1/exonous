@@ -85,6 +85,15 @@ test('every file install writes is shipped', () => {
   assert.deepStrictEqual(missing, []);
 });
 
+test('every file under a home skill folder is listed in HOME_SKILLS, so install ships it', () => {
+  const walk = (dir, prefix = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name), `${prefix}${e.name}/`) : [`${prefix}${e.name}`]);
+  for (const [name, files] of Object.entries(HOME_SKILLS)) {
+    const unlisted = walk(path.join(ASSETS, 'skills', name)).filter((f) => !files.includes(f));
+    assert.deepStrictEqual(unlisted, [], `assets/skills/${name}`);
+  }
+});
+
 test('skill frontmatter names match their folders', () => {
   for (const base of [path.join(ASSETS, 'skills'), path.join(ASSETS, 'techne', 'skills')]) {
     for (const dir of subdirs(base)) {

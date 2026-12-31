@@ -15,7 +15,7 @@ const OWNED_MARKER = '/.claude/exonous/hooks/';
 const COMMANDS = ['commit-changes', 'make-pr', 'code-review', 'security-review'];
 // Code files only — config.json and data/ hold each person's settings and are never touched.
 const HOME_SKILLS = {
-  deliver: ['SKILL.md', 'references/parallel.md'],
+  deliver: ['SKILL.md', 'references/parallel.md', 'references/issue-tracking.md', 'references/pr-repair.md'],
   'project-memory': ['SKILL.md', 'project-memory.mjs', 'config.example.json'],
   'session-handoff': ['SKILL.md', 'config.example.json'],
   doc: ['SKILL.md', 'doc.mjs'],
